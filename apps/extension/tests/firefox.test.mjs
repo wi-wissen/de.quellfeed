@@ -92,14 +92,14 @@ it('saves with the icon in the address bar and shows the page in the app', async
     return star?.visible && star
   }, 'the icon in the address bar')
   expect(outlined.label).toBe('Save to Quell Feed')
-  expect(outlined.image).toContain('unsaved')
+  expect(outlined.image).toContain('/unsaved.svg')
 
   await clickStar()
   const filled = await until(async () => {
     const star = await lookAtStar()
     return star?.label === 'Remove from Quell Feed' && star
   }, 'the filled icon')
-  expect(filled.image).toMatch(/\/saved-/)
+  expect(filled.image).toContain('/saved.svg')
 
   // The button in the toolbar opens the app.
   const before = await call('GET', '/window/handles')
