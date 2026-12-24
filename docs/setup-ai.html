@@ -3,67 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quell Feed — AI setup</title>
+<title>Quell Feed: AI setup</title>
 <meta name="description" content="Configure Quell Feed's AI features on a big screen and hand the settings to your phone as a QR code. Everything stays in your browser.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="assets/quell-favicon-auto.svg" type="image/svg+xml">
-<link rel="icon" href="assets/favicon-royal-32.png" sizes="32x32">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="assets/site.css">
 
 <style>
-  :root {
-    --bg: #ffffff;
-    --bg-soft: #f5f6f9;
-    --card: #ffffff;
-    --text: #14161d;
-    --muted: #59606f;
-    --border: #e2e5ec;
-    --brand: #1d3d8f;
-    --brand-ink: #ffffff;
-    --accent: #1d3d8f;
-    --warn-bg: #fdf6e7;
-    --warn-border: #ecd9ab;
-    --shadow: 0 1px 2px rgba(16,20,32,.06), 0 8px 24px rgba(16,20,32,.06);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f1116;
-      --bg-soft: #15181f;
-      --card: #171a22;
-      --text: #e8eaf0;
-      --muted: #99a0b0;
-      --border: #262b37;
-      --brand: #8fadf5;
-      --brand-ink: #0d1120;
-      --accent: #a9bff2;
-      --warn-bg: #262013;
-      --warn-border: #4d3f1f;
-      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.35);
-    }
-  }
-
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: inherit; }
+  :root { --bg: var(--paper); --bg-soft: var(--surface); --text: var(--ink); --border: var(--line); --warn-bg: #fdf6e7; --warn-border: #ecd9ab; }
+  @media (prefers-color-scheme: dark) { :root { --warn-bg: #262013; --warn-border: #4d3f1f; } }
 
   .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
 
   header { padding: 28px 0; }
-  .brand {
-    display: inline-flex; align-items: center; gap: 12px;
-    font-family: Georgia, serif;
-    font-weight: 700; font-size: 19px; letter-spacing: -.01em; text-decoration: none;
-  }
-  .brand img { width: 34px; height: 34px; border-radius: 9px; display: block; }
 
-  h1 { margin: 24px 0 8px; font-size: 30px; letter-spacing: -.02em; font-weight: 750; }
+  h1 { margin: 24px 0 14px; font-size: clamp(36px, 6vw, 56px); }
+  .wrap h2 { font-size: 28px; }
   .sub { margin: 0 0 32px; color: var(--muted); max-width: 58ch; }
 
   .grid { display: grid; grid-template-columns: 1fr 300px; gap: 28px; align-items: start; padding-bottom: 64px; }
@@ -71,7 +27,7 @@
 
   .card {
     background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 24px;
+    border-radius: 22px; padding: 26px;
   }
 
   label { display: block; font-size: 14px; font-weight: 600; margin: 18px 0 6px; }
@@ -80,7 +36,7 @@
     width: 100%; padding: 11px 12px;
     border: 1px solid var(--border); border-radius: 10px;
     background: var(--bg); color: var(--text);
-    font: inherit; font-size: 15px;
+    font: inherit; font-size: 16px;
   }
   select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   .field-hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
@@ -121,15 +77,8 @@
     border-radius: 10px; font-size: 13px; color: var(--text); text-align: left;
   }
 
-  .btn {
-    display: inline-block; margin-top: 16px; padding: 12px 20px;
-    border-radius: 12px; text-decoration: none; font-weight: 600; font-size: 15px;
-    background: var(--brand); color: var(--brand-ink); box-shadow: var(--shadow);
-  }
-  .btn[hidden] { display: none; }
 
-  footer { padding: 24px 0 44px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); }
-  footer a { color: var(--muted); }
+  .wrap footer { padding-inline: 0; border-top: 1px solid var(--border); }
 </style>
 </head>
 <body>
@@ -137,7 +86,7 @@
 <div class="wrap">
   <header>
     <a class="brand" href="index.html">
-      <img src="assets/icon-royal-512.png" alt="">
+      <svg viewBox="214 214 596 596" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M233.6 512C233.6 363.546 353.946 243.2 502.4 243.2C650.854 243.2 771.2 363.546 771.2 512C771.2 545.824 764.954 578.189 753.549 608L596.461 608C621.357 583.603 636.8 549.606 636.8 512C636.8 437.773 576.627 377.6 502.4 377.6C428.173 377.6 368 437.773 368 512C368 586.227 428.173 646.4 502.4 646.4L502.4 780.8C353.946 780.8 233.6 660.454 233.6 512ZM566.4 646.4L784 646.4Q803.2 646.4 803.2 665.6L803.2 761.6Q803.2 780.8 784 780.8L566.4 780.8Q547.2 780.8 547.2 761.6L547.2 665.6Q547.2 646.4 566.4 646.4Z"/></svg>
       Quell Feed
     </a>
   </header>
@@ -152,7 +101,7 @@
     simply stay off; everything else in the app works without them.
   </p>
 
-  <h2 style="font-size:22px;letter-spacing:-.01em;margin:8px 0 6px">Type the key here, scan it with your phone</h2>
+  <h2 style="margin:8px 0 10px">Type the key here, scan it with your phone</h2>
   <p class="sub" style="max-width:none;margin-bottom:24px">
     Phones are terrible at typing long keys. Fill in the fields on this big screen,
     scan the QR code with your phone's camera — and Quell Feed asks before saving
@@ -205,7 +154,7 @@
     </div>
   </div>
 
-  <h2 id="get-key" style="font-size:22px;letter-spacing:-.01em;margin:8px 0 6px">Where do I get a key?</h2>
+  <h2 id="get-key" style="margin:8px 0 10px">Where do I get a key?</h2>
   <p class="sub" style="margin-bottom:20px">
     A key is like a prepaid phone card for AI: you create it once in the provider's
     dashboard, put a few euros on the account, and the app uses it only when you tap
@@ -261,7 +210,7 @@
     qrHint: document.getElementById('qr-hint'),
   }
 
-  // Mirrors AI_PRESETS in the app (src/utils/ai.js) — keep in step.
+  // Mirrors AI_PRESETS in the app (packages/core/src/ai.js) — keep in step.
   const PRESETS = {
     'openrouter-deepseek': { provider: 'openrouter', model: 'deepseek/deepseek-v4-flash' },
     'openrouter-free': { provider: 'openrouter', model: 'openrouter/free' },

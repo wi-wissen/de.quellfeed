@@ -1,455 +1,296 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quell Feed — Quell the noise.</title>
-<meta name="description" content="A calm, offline-first RSS reader and bookmark keeper for Android. No account, no ads, no tracking — your reading stays yours.">
-
+<title>Quell Feed: a calm reader for RSS and saved articles</title>
+<meta name="description" content="Save what is worth reading, follow the sites you chose, and read it in peace. Offline, with no account, no ads and no tracking. For Android and iOS.">
 <meta property="og:title" content="Quell Feed">
-<meta property="og:description" content="A calm, offline-first RSS reader and bookmark keeper. Quell the noise.">
+<meta property="og:description" content="Quell the noise. A calm reader for RSS and saved articles, for Android and iOS.">
 <meta property="og:url" content="https://quellfeed.de">
-<meta property="og:image" content="https://quellfeed.de/assets/icon-royal-512.png">
+<meta property="og:image" content="https://quellfeed.de/assets/og.png">
 <meta property="og:type" content="website">
-<link rel="icon" href="assets/quell-favicon-auto.svg" type="image/svg+xml">
-<link rel="icon" href="assets/favicon-royal-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="assets/icon-royal-512.png">
-
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f4f8f">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="preload" href="assets/fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
 <style>
-  /* Lora — the typeface of the Q in the logo — self-hosted (SIL OFL, see
-     assets/fonts/LICENSE-Lora.txt), and used deliberately sparingly: the wordmark and
-     the headings carry the brand, everything meant for reading stays the system font. */
-  @font-face {
-    font-family: 'Lora';
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url('assets/fonts/lora-latin-400-normal.woff2') format('woff2');
-  }
-  @font-face {
-    font-family: 'Lora';
-    font-style: normal;
-    font-weight: 600;
-    font-display: swap;
-    src: url('assets/fonts/lora-latin-600-normal.woff2') format('woff2');
-  }
-  @font-face {
-    font-family: 'Lora';
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-    src: url('assets/fonts/lora-latin-700-normal.woff2') format('woff2');
-  }
+  /* Only fetched once someone picks them in the type specimen. */
+  @font-face { font-family: OpenDyslexic; src: url(assets/fonts/opendyslexic.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Special Elite'; src: url(assets/fonts/special-elite.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: Cause; src: url(assets/fonts/cause.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: Playwrite; src: url(assets/fonts/playwrite.woff2) format('woff2'); font-display: swap; }
 
-  :root {
-    --bg: #ffffff;
-    --bg-soft: #f5f6f9;
-    --card: #ffffff;
-    --text: #14161d;
-    --muted: #59606f;
-    --border: #e2e5ec;
-    --brand: #1d3d8f;
-    --brand-ink: #ffffff;
-    --accent: #1d3d8f;
-    --shadow: 0 1px 2px rgba(16,20,32,.06), 0 8px 24px rgba(16,20,32,.06);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f1116;
-      --bg-soft: #15181f;
-      --card: #171a22;
-      --text: #e8eaf0;
-      --muted: #99a0b0;
-      --border: #262b37;
-      --brand: #8fadf5;
-      --brand-ink: #0d1120;
-      --accent: #a9bff2;
-      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.35);
-    }
-  }
-
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: inherit; }
-
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-
-  /* ---------- header ---------- */
-  header { padding: 28px 0; }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .brand {
-    display: flex; align-items: center; gap: 12px;
-    font-family: 'Lora', Georgia, serif;
-    font-weight: 700; font-size: 19px; letter-spacing: -.01em; text-decoration: none;
-  }
-  .brand img { width: 34px; height: 34px; border-radius: 9px; display: block; }
-  .bar nav { display: flex; gap: 22px; font-size: 15px; color: var(--muted); }
-  .bar nav a { text-decoration: none; }
-  .bar nav a:hover { color: var(--text); }
-  @media (max-width: 620px) { .bar nav { display: none; } }
-
-  /* ---------- hero ---------- */
-  .hero {
-    padding: 56px 0 40px;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center;
-  }
-  @media (max-width: 900px) {
-    .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 32px; }
-  }
-
-  .pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 5px 12px; border: 1px solid var(--border); border-radius: 999px;
-    background: var(--bg-soft); font-size: 13px; color: var(--muted); margin-bottom: 22px;
-  }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
-
-  h1 {
-    margin: 0 0 18px;
-    font-family: 'Lora', Georgia, serif;
-    font-size: clamp(36px, 5.2vw, 54px); line-height: 1.12;
-    letter-spacing: -.02em; font-weight: 700;
-  }
-  h1 .glow { color: var(--brand); }
-
-  .lede { margin: 0 0 32px; font-size: 19px; color: var(--muted); max-width: 34ch; }
-
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 9px;
-    padding: 13px 22px; border-radius: 12px; text-decoration: none;
-    font-weight: 600; font-size: 15px; border: 1px solid transparent;
-    transition: transform .12s ease;
-  }
-  .btn:hover { transform: translateY(-1px); }
-  .btn svg { width: 18px; height: 18px; }
-  .btn-primary { background: var(--brand); color: var(--brand-ink); box-shadow: var(--shadow); }
-  .btn-ghost { background: var(--card); color: var(--text); border-color: var(--border); }
-
-  /* Phone mock-up, drawn in CSS so the asset stays a plain screenshot.
-     Modelled on a current Android flagship: thin uniform bezel, fairly square
-     corners, and a punch-hole camera rather than a notch or an earpiece slit. */
-  .shot {
-    margin: 0; justify-self: center; position: relative;
-    width: 278px; padding: 6px;
-    background: linear-gradient(150deg, #55565c, #1d1e22 22%, #17181b 78%, #45464b);
-    border-radius: 26px;
-    box-shadow:
-      0 0 0 1px rgba(0,0,0,.6),
-      0 26px 64px rgba(16,20,32,.3),
-      inset 0 1px 1px rgba(255,255,255,.18);
-  }
-  .shot img {
-    display: block; width: 100%; height: auto;
-    border-radius: 21px; background: #0d0d0d;
-  }
-  /* punch-hole camera */
-  .shot::before {
-    content: ""; position: absolute; z-index: 2;
-    top: 16px; left: 50%; transform: translateX(-50%);
-    width: 9px; height: 9px; border-radius: 50%;
-    background: #08090b;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.09);
-  }
-  /* power + volume keys on the right edge */
-  .shot::after {
-    content: ""; position: absolute; z-index: -1;
-    right: -2px; top: 96px;
-    width: 2px; height: 96px; border-radius: 2px;
-    background: linear-gradient(180deg, #4a4b50 0 34%, transparent 34% 44%, #4a4b50 44% 100%);
-  }
+  /* ── Hero: rings on water. Each ring that passes a headline quiets it. ── */
+  .hero { position: relative; isolation: isolate; overflow: clip; background: var(--blue); color: #fff; padding: 20px var(--gutter) 0; }
+  .hero nav { display: flex; align-items: center; gap: 4px 28px; }
+  .hero nav .brand { margin-right: auto; }
+  .hero nav a:not(.brand) { padding-block: 12px; font-size: 16px; text-decoration: none; }
+  .hero nav a:hover { text-decoration: underline; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 40px; align-items: center; min-height: min(780px, calc(100svh - 72px)); }
+  .hero h1 { font-size: clamp(56px, 8.6vw, 124px); line-height: .94; letter-spacing: -.045em; }
+  .hero .lede { color: #dfe9f7; margin: 30px 0 34px; max-width: 40ch; }
+  .hero .btn { background: #fff; color: #17181a; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
+  .words { position: relative; z-index: 2; padding-block: 40px 72px; }
+  .water { position: relative; align-self: end; display: grid; justify-items: center; }
+  .rings, .noise { position: absolute; left: 50%; top: 46%; z-index: -1; }
+  .rings i { position: absolute; width: 2000px; height: 2000px; margin: -1000px; border-radius: 50%; border: 46px solid var(--ring); transform: scale(calc(.24 + .2 * var(--n))); }
+  .noise span { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; white-space: nowrap; font-size: 15px; font-weight: 600; color: #fff; opacity: .16; }
   @media (prefers-reduced-motion: no-preference) {
-    .shot { transition: transform .3s ease; }
-    .shot:hover { transform: translateY(-4px); }
+    .rings i { animation: ring 10s linear infinite; animation-delay: calc(var(--n) * -2.5s); opacity: 0; }
+    .noise span { animation: quell 10s linear infinite; animation-delay: var(--t); opacity: .5; }
   }
+  @keyframes ring { from { transform: scale(.12); opacity: 1; } 50% { transform: scale(1); opacity: .9; } 60%, to { transform: scale(1.18); opacity: 0; } }
+  @keyframes quell { 0% { opacity: .5; } 5%, 62% { opacity: 0; transform: scale(.94); } 63% { transform: none; } 80%, to { opacity: .5; } }
 
-  /* slideshow dots under the mock-up */
-  .shot-wrap { justify-self: center; display: grid; gap: 16px; justify-items: center; }
-  .shot-dots { display: flex; gap: 10px; }
-  .shot-dots button {
-    width: 10px; height: 10px; padding: 0; border-radius: 50%;
-    border: 1px solid var(--border); background: var(--card);
-    cursor: pointer; transition: background .15s ease, transform .15s ease;
-  }
-  .shot-dots button:hover { transform: scale(1.25); }
-  .shot-dots button[aria-selected="true"] { background: var(--brand); border-color: var(--brand); }
+  .phone { width: min(340px, 78vw); padding: 9px; border-radius: 50px; background: #0b0c0e; box-shadow: inset 0 0 0 1.5px #55585f, 0 40px 70px -20px #06183466; }
+  .phone img { width: 100%; height: auto; border-radius: 41px; }
+  .hero .phone { margin-bottom: -70px; }
 
-  /* ---------- sections ---------- */
-  section { padding: 64px 0; }
-  h2 {
-    margin: 0 0 8px;
-    font-family: 'Lora', Georgia, serif;
-    font-size: 30px; letter-spacing: -.01em; font-weight: 600;
+  /* ── Waves, each line calmer than the one above ── */
+  .still { background: var(--paper); position: relative; z-index: 1; padding-block: clamp(56px, 8vw, 110px) 0; overflow: clip; }
+  .still svg { width: 200%; max-width: none; height: clamp(40px, 5vw, 70px); overflow: visible; }
+  .still path { fill: none; stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; opacity: calc(1 - .13 * var(--i)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .still svg { animation: drift calc(26s + 9s * var(--i)) linear infinite; }
   }
-  .sub { margin: 0 0 36px; color: var(--muted); }
+  @keyframes drift { to { transform: translateX(-50%); } }
+  .claim { text-align: center; padding-top: clamp(40px, 6vw, 80px); }
+  .claim h2 { font-size: clamp(38px, 6.4vw, 84px); }
+  .claim .lede { margin: 26px auto 0; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
-  .feat { padding: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
-  .feat h3 { margin: 14px 0 6px; font-size: 17px; font-weight: 650; }
-  .feat p { margin: 0; color: var(--muted); font-size: 15px; }
-  .ico {
-    width: 38px; height: 38px; display: grid; place-items: center;
-    border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--border);
-  }
-  .ico svg { width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 1.8; }
+  /* ── Type specimen, switched by :has(), no script ── */
+  .desk { --bg: #fdfcf9; --fg: #101113; --mu: #63656b; --ac: #1f4f8f; --face: Literata, serif; --fs: 1;
+    background: var(--bg); color: var(--fg); border-block: 1px solid var(--line); transition: background .4s, color .4s; }
+  .desk:has(#p-sepia:checked) { --bg: #f8f1e3; --fg: #3b2b1e; --mu: #735c49; }
+  .desk:has(#p-slate:checked) { --bg: #1b1c1f; --fg: #f1f1f3; --mu: #a9abb2; --ac: #8db8f5; }
+  .desk:has(#p-dark:checked) { --bg: #000; --fg: #f3f3f5; --mu: #9b9da4; --ac: #8db8f5; }
+  .desk:has(#f-inter:checked) { --face: Inter, sans-serif; }
+  .desk:has(#f-dys:checked) { --face: OpenDyslexic, sans-serif; --fs: .86; }
+  .desk:has(#f-elite:checked) { --face: 'Special Elite', monospace; }
+  .desk:has(#f-cause:checked) { --face: Cause, cursive; }
+  .desk:has(#f-play:checked) { --face: Playwrite, cursive; --fs: .82; }
+  .desk .in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(36px, 6vw, 96px); align-items: start; }
+  .desk .lede { color: var(--mu); margin: 22px 0 34px; }
+  fieldset { border: 0; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  legend { padding: 0 0 10px; font-size: 15px; font-weight: 600; }
+  .desk label { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border-radius: 23px; font-size: 16px; cursor: pointer; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 24%, transparent); }
+  .desk label:has(:checked) { background: var(--fg); color: var(--bg); box-shadow: none; }
+  .desk label:has(:focus-visible) { outline: 3px solid var(--ac); outline-offset: 3px; }
+  .desk input { position: absolute; opacity: 0; pointer-events: none; }
+  .sheet { font-family: var(--face); font-size: calc(clamp(18px, 1.6vw, 21px) * var(--fs)); line-height: 1.68; min-height: 21em; }
+  .sheet small { font: 15px var(--sans); color: var(--mu); }
+  .sheet strong { display: block; font-size: 1.85em; line-height: 1.2; letter-spacing: -.015em; margin: .3em 0 .6em; font-weight: 600; }
+  .sheet p + p { margin-top: 1em; }
+  .sheet mark { color: inherit; background: color-mix(in srgb, var(--ac) 22%, transparent); border-radius: 4px; box-shadow: 0 0 0 .2em color-mix(in srgb, var(--ac) 22%, transparent); }
 
-  /* ---------- download ---------- */
-  .downloads { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-  .dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 22px; }
-  .dl {
-    display: block; padding: 22px; background: var(--card);
-    border: 1px solid var(--border); border-radius: 14px; text-decoration: none;
-    transition: transform .12s ease, border-color .12s ease;
-  }
-  .dl:hover { transform: translateY(-2px); border-color: var(--accent); }
-  .dl strong { display: block; font-size: 17px; margin-bottom: 3px; }
-  .dl span { color: var(--muted); font-size: 14px; }
-  .note { font-size: 14px; color: var(--muted); margin: 0; }
+  /* ── The filter: one checkbox, one :has() ── */
+  .filter .in { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(36px, 6vw, 96px); align-items: start; }
+  .filter .lede { margin: 22px 0 30px; }
+  .wish { display: flex; align-items: center; gap: 18px; padding: 20px 22px; border-radius: 22px; background: var(--surface); cursor: pointer; max-width: 460px; }
+  .wish span { flex: 1; font-family: var(--serif); font-size: 19px; line-height: 1.4; }
+  .wish input { appearance: none; flex: none; width: 60px; height: 36px; margin: 0; border-radius: 18px; background: color-mix(in srgb, var(--ink) 26%, transparent); transition: background .25s; cursor: pointer; }
+  .wish input::before { content: ''; display: block; width: 28px; height: 28px; margin: 4px; border-radius: 50%; background: #fff; transition: transform .25s; }
+  .wish input:checked { background: #1f4f8f; }
+  .wish input:checked::before { transform: translateX(24px); }
+  .feed { list-style: none; margin: 0; padding: 0; }
+  .filter .in > :last-child { min-height: 600px; }
+  .feed li { display: grid; grid-template-rows: 1fr; border-bottom: 1px solid var(--line); transition: grid-template-rows .5s, opacity .35s, border-color .5s; }
+  .feed div { overflow: hidden; }
+  .feed small { display: block; padding-top: 16px; color: var(--muted); font-size: 14px; }
+  .feed b { display: block; padding: 2px 0 16px; font-size: 19px; line-height: 1.32; font-weight: 620; }
+  .filter:has(input:checked) .noisy { grid-template-rows: 0fr; opacity: 0; border-color: transparent; visibility: hidden; transition: grid-template-rows .5s, opacity .35s, border-color .5s, visibility 0s .5s; }
+  .count { margin-top: 16px; color: var(--muted); font-size: 15px; display: none; }
+  .filter:has(input:checked) .count { display: block; }
 
-  code {
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-    font-size: .9em; background: var(--bg-soft); border: 1px solid var(--border);
-    border-radius: 5px; padding: 1px 6px;
-  }
+  /* ── AI and voice, on ink ── */
+  .night { background: #101113; color: #f3f3f5; overflow: clip; }
+  .night .in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+  .night dl { margin: 44px 0 0; display: grid; gap: 30px; }
+  .night dt { font-family: var(--serif); font-size: clamp(24px, 2.6vw, 32px); font-weight: 540; line-height: 1.2; }
+  .night dd { margin: 6px 0 0; color: #a9abb2; max-width: 52ch; }
+  .night a { color: #8db8f5; }
+  .night .phone { justify-self: center; margin-bottom: calc(-1 * clamp(120px, 15vw, 220px)); }
 
-  /* ---------- footer ---------- */
-  footer { padding: 44px 0; color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); }
-  footer a { color: var(--muted); }
-  .foot-row {
-    display: flex; flex-wrap: wrap; gap: 18px;
-    justify-content: space-between; align-items: center; margin-bottom: 18px;
+  /* ── What stays yours ── */
+  .own .grid { margin-top: clamp(40px, 5vw, 64px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(30px, 4vw, 52px) clamp(32px, 7vw, 110px); }
+  .own h3 { font-family: var(--serif); font-size: clamp(23px, 2.3vw, 29px); font-weight: 560; line-height: 1.2; margin-bottom: 8px; }
+  .own .grid p { color: var(--muted); max-width: 50ch; }
+
+  /* ── Download ── */
+  .get { position: relative; isolation: isolate; overflow: clip; background: var(--blue); color: #fff; }
+  .get .rings { left: 50%; top: 100%; }
+  .get .lede { color: #dfe9f7; margin-top: 18px; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 44px 0 26px; }
+  .cards a { padding: 30px; border-radius: 28px; background: #fff; color: #101113; text-decoration: none; transition: transform .25s; }
+  .cards a:hover { transform: translateY(-4px); }
+  .cards strong { display: block; font-family: var(--serif); font-size: 34px; font-weight: 560; line-height: 1.2; }
+  .cards span { color: #5c5e64; }
+  .get .small { font-size: 16px; color: #dfe9f7; max-width: 70ch; }
+
+  @media (max-width: 860px) {
+    .stage, .desk .in, .filter .in, .night .in { grid-template-columns: minmax(0, 1fr); }
+    .stage { gap: 0; min-height: 0; }
+    .words { padding-block: 48px 34px; }
+    .hero .phone { margin-bottom: -170px; }
+    .noise span:nth-child(n+8) { display: none; }
+    .filter .in > :last-child { min-height: 0; }
   }
-  .fine { max-width: 65ch; line-height: 1.6; }
+  @media (max-width: 620px) {
+    .hero nav a.opt { display: none; }
+    .cards, .own .grid { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <header>
-    <div class="bar">
-      <a class="brand" href="/">
-        <img src="assets/icon-royal-512.png" alt="">
-        Quell Feed
-      </a>
-      <nav>
-        <a href="#features">Features</a>
-        <a href="setup-ai.html">AI setup</a>
-        <a href="#download">Download</a>
-        <!-- TODO: confirm the repository URL before release -->
-        <a href="https://github.com/wi-wissen/de.quellfeed">GitHub</a>
-      </nav>
-    </div>
-  </header>
-
-  <div class="hero">
-    <div>
-      <div class="pill"><span class="dot"></span> Bookmarks · RSS-Feeds · offline first</div>
-      <h1>Your sources.<br>Your reading.<br><span class="glow">Your quiet.</span></h1>
-      <p class="lede">
-        Quell Feed is a calm reader for RSS and bookmarks. It quells the noise:
-        no account, no ads, no algorithm — just the sites you chose, readable
-        anywhere, even offline.
-      </p>
+<header class="hero">
+  <nav class="in" aria-label="Main">
+    <a class="brand" href="/"><svg viewBox="214 214 596 596" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M233.6 512C233.6 363.546 353.946 243.2 502.4 243.2C650.854 243.2 771.2 363.546 771.2 512C771.2 545.824 764.954 578.189 753.549 608L596.461 608C621.357 583.603 636.8 549.606 636.8 512C636.8 437.773 576.627 377.6 502.4 377.6C428.173 377.6 368 437.773 368 512C368 586.227 428.173 646.4 502.4 646.4L502.4 780.8C353.946 780.8 233.6 660.454 233.6 512ZM566.4 646.4L784 646.4Q803.2 646.4 803.2 665.6L803.2 761.6Q803.2 780.8 784 780.8L566.4 780.8Q547.2 780.8 547.2 761.6L547.2 665.6Q547.2 646.4 566.4 646.4Z"/></svg>Quell Feed</a>
+    <a class="opt" href="#read">Reading</a>
+    <a class="opt" href="setup-ai.html">AI setup</a>
+    <a class="opt" href="https://github.com/wi-wissen/quell-feed">Source</a>
+    <a href="#download">Download</a>
+  </nav>
+  <div class="stage in">
+    <div class="words">
+      <h1>Quell the noise.</h1>
+      <p class="lede">A calm reader for the articles you save and the sites you follow. No account, no ads, no algorithm. It works without a signal, too.</p>
       <div class="cta">
-        <a class="btn btn-primary" href="#download">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download
-        </a>
-        <!-- TODO: confirm the repository URL before release -->
-        <a class="btn btn-ghost" href="https://github.com/wi-wissen/de.quellfeed">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.26 5.69.41.36.78 1.07.78 2.16v3.2c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>
-          Source
-        </a>
+        <a class="btn" href="#download">Get the app</a>
+        <a href="https://github.com/wi-wissen/quell-feed">Read the source</a>
       </div>
     </div>
-
-    <div class="shot-wrap">
-      <figure class="shot" id="shot">
-        <img id="shot-img" src="assets/screenshots/feed.webp" width="853" height="1844"
-             alt="Quell Feed's feed: the latest articles from your sources in one quiet list.">
-      </figure>
-      <div class="shot-dots" role="tablist" aria-label="Screenshots"></div>
+    <div class="water">
+      <div class="rings" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i></div>
+      <div class="noise" aria-hidden="true"><span style="--x:-250px;--y:-262px;--t:1.81s">37 unread</span><span style="--x:225px;--y:-300px;--t:1.88s">BREAKING</span><span style="--x:265px;--y:-130px;--t:1.48s">Sponsored</span><span style="--x:262px;--y:40px;--t:1.33s">Allow notifications?</span><span style="--x:-262px;--y:150px;--t:1.51s">Trending now</span><span style="--x:235px;--y:215px;--t:1.59s">Rate our app</span><span style="--x:-60px;--y:-345px;--t:1.75s">Recommended for you</span><span style="--x:-430px;--y:215px;--t:2.40s">Watch before it’s gone</span><span style="--x:-640px;--y:165px;--t:3.30s">10 tricks they hide</span><span style="--x:-850px;--y:225px;--t:4.40s">Accept all cookies</span></div>
+      <div class="phone"><img src="assets/screens/list.webp" width="720" height="1226" fetchpriority="high" alt="The reading list in Quell Feed: saved articles with their pictures, sources and reading times."></div>
     </div>
   </div>
-</div>
+</header>
 
-<section id="features">
-  <div class="wrap">
-    <h2>What it does</h2>
-    <p class="sub">A reader in the old sense: it brings you the words, then gets out of the way.</p>
+<main>
+<section class="still">
+  <div aria-hidden="true"><svg viewBox="0 0 2880 120" preserveAspectRatio="none" style="--i:0"><path d="M0 60 q60 -96 120 0 t120 0 q60 -96 120 0 t120 0 q60 -96 120 0 t120 0 q60 -96 120 0 t120 0 q60 -96 120 0 t120 0 q60 -96 120 0 t120 0 q60 -96 120 0 t120 0 q60 -96 120 0 t120 0 q60 -96 120 0 t120 0 q60 -96 120 0 t120 0 q60 -96 120 0 t120 0 q60 -96 120 0 t120 0"/></svg><svg viewBox="0 0 2880 120" preserveAspectRatio="none" style="--i:1"><path d="M0 60 q60 -70 120 0 t120 0 q60 -70 120 0 t120 0 q60 -70 120 0 t120 0 q60 -70 120 0 t120 0 q60 -70 120 0 t120 0 q60 -70 120 0 t120 0 q60 -70 120 0 t120 0 q60 -70 120 0 t120 0 q60 -70 120 0 t120 0 q60 -70 120 0 t120 0 q60 -70 120 0 t120 0 q60 -70 120 0 t120 0"/></svg><svg viewBox="0 0 2880 120" preserveAspectRatio="none" style="--i:2"><path d="M0 60 q60 -46 120 0 t120 0 q60 -46 120 0 t120 0 q60 -46 120 0 t120 0 q60 -46 120 0 t120 0 q60 -46 120 0 t120 0 q60 -46 120 0 t120 0 q60 -46 120 0 t120 0 q60 -46 120 0 t120 0 q60 -46 120 0 t120 0 q60 -46 120 0 t120 0 q60 -46 120 0 t120 0 q60 -46 120 0 t120 0"/></svg><svg viewBox="0 0 2880 120" preserveAspectRatio="none" style="--i:3"><path d="M0 60 q60 -24 120 0 t120 0 q60 -24 120 0 t120 0 q60 -24 120 0 t120 0 q60 -24 120 0 t120 0 q60 -24 120 0 t120 0 q60 -24 120 0 t120 0 q60 -24 120 0 t120 0 q60 -24 120 0 t120 0 q60 -24 120 0 t120 0 q60 -24 120 0 t120 0 q60 -24 120 0 t120 0 q60 -24 120 0 t120 0"/></svg><svg viewBox="0 0 2880 120" preserveAspectRatio="none" style="--i:4"><path d="M0 60 q60 -9 120 0 t120 0 q60 -9 120 0 t120 0 q60 -9 120 0 t120 0 q60 -9 120 0 t120 0 q60 -9 120 0 t120 0 q60 -9 120 0 t120 0 q60 -9 120 0 t120 0 q60 -9 120 0 t120 0 q60 -9 120 0 t120 0 q60 -9 120 0 t120 0 q60 -9 120 0 t120 0 q60 -9 120 0 t120 0"/></svg><svg viewBox="0 0 2880 120" preserveAspectRatio="none" style="--i:5"><path d="M0 60 q60 0 120 0 t120 0 q60 0 120 0 t120 0 q60 0 120 0 t120 0 q60 0 120 0 t120 0 q60 0 120 0 t120 0 q60 0 120 0 t120 0 q60 0 120 0 t120 0 q60 0 120 0 t120 0 q60 0 120 0 t120 0 q60 0 120 0 t120 0 q60 0 120 0 t120 0 q60 0 120 0 t120 0"/></svg></div>
+  <div class="claim band" style="padding-top:clamp(40px,6vw,80px)">
+    <div class="in">
+      <h2>Quelle is German for source. To quell is to make quiet.</h2>
+      <p class="lede">The app does both. It brings you the words from places you picked yourself, then it gets out of the way.</p>
+    </div>
+  </div>
+</section>
 
+<section class="desk band" id="read">
+  <div class="in">
+    <div>
+      <h2>Set the page the way you read</h2>
+      <p class="lede">Every article arrives without its clutter. Typeface, size, width and paper are yours. These are the ones in the app, so try them.</p>
+      <fieldset><legend>Typeface</legend><label style="font-family:'Literata',var(--sans)"><input type="radio" name="font" id="f-literata" checked>Literata</label><label style="font-family:'Inter',var(--sans)"><input type="radio" name="font" id="f-inter">Inter</label><label style="font-family:'OpenDyslexic',var(--sans)"><input type="radio" name="font" id="f-dys">OpenDyslexic</label><label style="font-family:'Special Elite',var(--sans)"><input type="radio" name="font" id="f-elite">Typewriter</label><label style="font-family:'Cause',var(--sans)"><input type="radio" name="font" id="f-cause">Cause</label><label style="font-family:'Playwrite',var(--sans)"><input type="radio" name="font" id="f-play">Handwriting</label></fieldset>
+      <fieldset><legend>Paper</legend><label class="p-light"><input type="radio" name="paper" id="p-light" checked>Paper</label><label class="p-sepia"><input type="radio" name="paper" id="p-sepia">Sepia</label><label class="p-slate"><input type="radio" name="paper" id="p-slate">Slate</label><label class="p-dark"><input type="radio" name="paper" id="p-dark">Night</label></fieldset>
+    </div>
+    <article class="sheet">
+      <small>Fieldnotes, 2 min read</small>
+      <strong>The people who count moths at midnight</strong>
+      <p>The sheet hangs between two birches, and by eleven it is alive. <mark>Nobody speaks much.</mark> Someone holds the torch, someone else the pencil, and the list grows line by line.</p>
+      <p>What began as a hobby has become one of the longest records of its kind. It says little about any single night, and a great deal about thirty years.</p>
+    </article>
+  </div>
+</section>
+
+<section class="filter band">
+  <div class="in">
+    <div>
+      <h2>Tell it what you are tired of</h2>
+      <p class="lede">Write a wish in your own words, and an AI of your choice sorts your feeds by it. Nothing is deleted. The app says how many articles it set aside, and shows them when you ask.</p>
+      <label class="wish"><span>“No clickbait, no celebrities, no shopping.”</span><input type="checkbox" id="wish" role="switch" aria-label="Apply the filter to the example feed"></label>
+    </div>
+    <div>
+      <ul class="feed"><li><div><small>Fieldnotes</small><b>The people who count moths at midnight</b></div></li><li class=noisy><div><small>Buzzwire</small><b>This ONE word ruins your morning</b></div></li><li class=noisy><div><small>Buzzwire</small><b>Star spotted buying bread (photos)</b></div></li><li><div><small>Slow Rail</small><b>Four countries, one seat by the window</b></div></li><li class=noisy><div><small>Dealstream</small><b>Only today: 80% off things you never wanted</b></div></li><li><div><small>The Reading Room</small><b>In praise of the unfinished book</b></div></li><li class=noisy><div><small>Buzzwire</small><b>Is your fridge judging you? Experts weigh in</b></div></li></ul>
+      <p class="count" role="status">4 articles quelled</p>
+    </div>
+  </div>
+</section>
+
+<section class="night band">
+  <div class="in">
+    <div>
+      <h2>Long read, short evening</h2>
+      <dl>
+        <div><dt>Get the gist first</dt><dd>A tap writes a short summary above the article, word by word as it arrives. Then you decide if you want the rest.</dd></div>
+        <div><dt>Let it read to you</dt><dd>Your phone’s own voice reads aloud and marks the paragraph it is on. Skip, pause, or tap a paragraph to go on from there.</dd></div>
+        <div><dt>Read it in your language</dt><dd>Articles are translated in place, with the original one tap away.</dd></div>
+      </dl>
+      <p style="margin-top:36px;color:#a9abb2;max-width:54ch">Summaries, translation and the filter use your own API key and talk to that provider directly. Without a key they stay off. <a href="setup-ai.html">How to set it up</a></p>
+    </div>
+    <div class="phone"><img src="assets/screens/article-dark.webp" width="720" height="1465" loading="lazy" alt="An article in the dark theme on Android, with its summary on top and the archive button within reach of the thumb."></div>
+  </div>
+</section>
+
+<section class="own band">
+  <div class="in">
+    <h2>It lives with you, not with us</h2>
     <div class="grid">
-      <div class="feat">
-        <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
-        <h3>Offline first</h3>
-        <p>Every saved article lives on your device, readable with no signal at all. Flight mode is just another reading room.</p>
-      </div>
-
-      <div class="feat">
-        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-        <h3>Nothing watches you</h3>
-        <p>No account, no ads, no analytics, no server of ours. Your reading list exists in exactly one place: your pocket.</p>
-      </div>
-
-      <div class="feat">
-        <div class="ico"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></div>
-        <h3>Reads to you</h3>
-        <p>Your phone's own voice reads any article aloud, paragraph by paragraph, highlighting as it goes. Pause, skip, or tap a paragraph to continue there.</p>
-      </div>
-
-      <div class="feat">
-        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></div>
-        <h3>Your subscriptions, honoured</h3>
-        <p>Sign in to your newspaper inside the app and read the full articles you already pay for. Your credentials never leave the device.</p>
-      </div>
-
-      <div class="feat">
-        <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
-        <h3>AI on your terms</h3>
-        <p>Bring your own API key and long reads fold into summaries, translate themselves, or filter your feeds by your own wishes. No key, no requests. Never heard of API keys? <a href="setup-ai.html">The AI setup page</a> explains what one is, where to get it, and hands it to your phone as a QR code.</p>
-      </div>
-
-      <div class="feat">
-        <div class="ico"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
-        <h3>In sync, your way</h3>
-        <p>Sync through your own Nextcloud or any WebDAV server, or pair it with a KaraKeep or Linkwarden instance you run yourself. Device to server, no one in between.</p>
-      </div>
+      <div><h3>There is no “us” server</h3><p>No account and no analytics. The app talks to the sites you follow and the services you connect, and to nobody else.</p></div>
+      <div><h3>Everything saved is there offline</h3><p>Articles are stored on your device, so the train tunnel is as good a place to read as any.</p></div>
+      <div><h3>The papers you pay for</h3><p>Sign in to your newspaper inside the app and read the full articles of your subscription. Your login stays on the device.</p></div>
+      <div><h3>Sync on your terms</h3><p>Use your own Nextcloud or any WebDAV server, or connect a KaraKeep or Linkwarden you run yourself.</p></div>
+      <div><h3>Save from anywhere</h3><p>Share a page to Quell Feed from any app and it waits in your list, ready to read.</p></div>
+      <div><h3>Leave whenever you like</h3><p>Feeds come and go as OPML, saved articles as ordinary browser bookmarks. What you bring in, you can take out.</p></div>
     </div>
-
-    <p class="note" style="margin-top:22px">
-      And you are free to leave: feeds come and go as OPML, saved articles as ordinary
-      browser bookmarks. Everything you bring in, you can take out again.
-    </p>
   </div>
 </section>
 
-<section class="downloads" id="download">
-  <div class="wrap">
-    <h2>Download</h2>
-    <p class="sub" id="release-sub">Grab the latest build from the releases page.</p>
-
-    <div class="dl-grid">
-      <!-- TODO: confirm the repository URL before release -->
-      <a class="dl" id="download-android" href="https://github.com/wi-wissen/de.quellfeed/releases/latest">
-        <strong>Android</strong>
-        <span id="android-meta">Signed APK — install and go</span>
-      </a>
-      <a class="dl" id="download-ios" href="https://github.com/wi-wissen/de.quellfeed/releases/latest">
-        <strong>iOS</strong>
-        <span>Unsigned IPA — sideload it with AltStore or SideStore, signed by your own Apple ID</span>
-      </a>
+<section class="get band" id="download">
+  <div class="rings" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i></div>
+  <div class="in">
+    <h2>Free, and open source</h2>
+    <p class="lede" id="release">The newest build is always on the releases page.</p>
+    <div class="cards">
+      <a id="android" href="https://github.com/wi-wissen/quell-feed/releases/latest"><strong>Android</strong><span id="android-meta">Signed APK, install and go</span></a>
+      <a id="ios" href="https://github.com/wi-wissen/quell-feed/releases/latest"><strong>iOS</strong><span>Unsigned IPA, for AltStore or SideStore with your own Apple ID</span></a>
     </div>
-
-    <p class="note">
-      Free, no strings — the Play Store listing will follow. Or build it yourself:
-      <code>npx cap sync android && cd android && ./gradlew assembleDebug</code>; the
-      instructions are in the <a href="https://github.com/wi-wissen/de.quellfeed#readme">readme</a>.
-    </p>
+    <p class="small">Would you rather build it yourself? The <a href="https://github.com/wi-wissen/quell-feed#readme">readme</a> walks you through it.</p>
   </div>
 </section>
+</main>
 
 <footer>
-  <div class="wrap">
-    <div class="foot-row">
-      <a class="brand" href="/">
-        <img src="assets/icon-royal-512.png" alt="">
-        Quell Feed
-      </a>
-      <div>
-        <!-- TODO: confirm the repository URL before release -->
-        <a href="https://github.com/wi-wissen/de.quellfeed">GitHub</a> ·
-        <a href="https://github.com/wi-wissen/de.quellfeed/releases">Releases</a> ·
-        <a href="setup-ai.html">AI setup</a> ·
-        <a href="https://wi-wissen.de/impressum.html">Legal notice</a> ·
-        <a href="https://wi-wissen.de/datenschutz.html">Privacy</a>
-      </div>
-    </div>
-    <p class="fine">
-      Quell Feed runs entirely on your device: no server of ours, no account, no analytics.
-      The app talks to the sites you subscribe to — and to nobody else. This page sets no
-      cookies and loads nothing from third parties; its only network request asks GitHub
-      for the newest release, and the page works without the answer.
-    </p>
+  <div class="in">
+    <a class="brand" href="/"><svg viewBox="214 214 596 596" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M233.6 512C233.6 363.546 353.946 243.2 502.4 243.2C650.854 243.2 771.2 363.546 771.2 512C771.2 545.824 764.954 578.189 753.549 608L596.461 608C621.357 583.603 636.8 549.606 636.8 512C636.8 437.773 576.627 377.6 502.4 377.6C428.173 377.6 368 437.773 368 512C368 586.227 428.173 646.4 502.4 646.4L502.4 780.8C353.946 780.8 233.6 660.454 233.6 512ZM566.4 646.4L784 646.4Q803.2 646.4 803.2 665.6L803.2 761.6Q803.2 780.8 784 780.8L566.4 780.8Q547.2 780.8 547.2 761.6L547.2 665.6Q547.2 646.4 566.4 646.4Z"/></svg>Quell Feed</a>
+    <a href="https://github.com/wi-wissen/quell-feed">GitHub</a>
+    <a href="setup-ai.html">AI setup</a>
+    <a href="https://wi-wissen.de/impressum.html">Legal notice</a>
+    <a href="https://wi-wissen.de/datenschutz.html">Privacy</a>
+    <p>This page sets no cookies and loads nothing from third parties. Its only outside request asks GitHub for the newest release, and the page works without the answer.</p>
   </div>
 </footer>
 
 <script>
-// The screenshot slideshow: three real screens, switched by the dots under the phone.
-// Buttons are built here rather than written in the HTML so the list of shots lives in
-// exactly one place.
-(() => {
-  const SHOTS = [
-    { src: 'assets/screenshots/feed.webp',
-      alt: "Quell Feed's feed: the latest articles from your sources in one quiet list." },
-    { src: 'assets/screenshots/article.webp',
-      alt: "Quell Feed's reading view: a clean article page in your own font, size and theme." },
-    { src: 'assets/screenshots/settings.webp',
-      alt: "Quell Feed's settings: sync, AI and reading options, all optional." },
-  ]
-
-  const img = document.getElementById('shot-img')
-  const dots = document.querySelector('.shot-dots')
-
-  SHOTS.forEach((shot, i) => {
-    const dot = document.createElement('button')
-    dot.type = 'button'
-    dot.setAttribute('role', 'tab')
-    dot.setAttribute('aria-label', shot.alt)
-    dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false')
-    dot.addEventListener('click', () => {
-      img.src = shot.src
-      img.alt = shot.alt
-      dots.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', 'false'))
-      dot.setAttribute('aria-selected', 'true')
-    })
-    dots.appendChild(dot)
-  })
-
-  // Fetch the other two once the page is settled, so the first tap doesn't flash
-  // an empty phone frame while the network catches up.
-  addEventListener('load', () => {
-    SHOTS.slice(1).forEach((shot) => { new Image().src = shot.src })
-  })
-})()
-
-// Point the download cards straight at the newest assets and name the version. If the
-// API is unreachable or rate-limited — which happens, and silently — the cards keep
-// their /releases/latest hrefs, which GitHub redirects to the current release anyway.
-// So this only ever adds detail; it can never take the download away.
+// Points the two cards straight at the newest files. If GitHub does not answer, they keep
+// their /releases/latest links: this only ever adds detail, it cannot break the download.
 (async () => {
-  const REPO = 'wi-wissen/de.quellfeed' // TODO: confirm before release
   try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+    const res = await fetch('https://api.github.com/repos/wi-wissen/quell-feed/releases/latest')
     if (!res.ok) return
-    const rel = await res.json()
-
-    const apk = (rel.assets || []).find((a) => a.name.endsWith('.apk'))
+    const { assets = [], tag_name, published_at } = await res.json()
+    const file = end => assets.find(a => a.name.endsWith(end))
+    const apk = file('.apk')
+    const ipa = file('.ipa')
     if (apk) {
-      const mb = (apk.size / 1048576).toFixed(1)
-      document.getElementById('download-android').href = apk.browser_download_url
-      document.getElementById('android-meta').textContent = `Signed APK · ${mb} MB`
+      document.getElementById('android').href = apk.browser_download_url
+      document.getElementById('android-meta').textContent = `Signed APK, ${(apk.size / 1048576).toFixed(1)} MB`
     }
-
-    const ipa = (rel.assets || []).find((a) => a.name.endsWith('.ipa'))
-    if (ipa) document.getElementById('download-ios').href = ipa.browser_download_url
-
-    const date = new Date(rel.published_at).toLocaleDateString('en-GB',
-      { year: 'numeric', month: 'long', day: 'numeric' })
-    document.getElementById('release-sub').textContent =
-      `Latest release: ${rel.tag_name} — ${date}.`
+    if (ipa) document.getElementById('ios').href = ipa.browser_download_url
+    const date = new Date(published_at).toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' })
+    document.getElementById('release').textContent = `Latest release: ${tag_name}, ${date}.`
   } catch {
-    /* keep the static fallback */
+    /* the static links stay */
   }
 })()
 </script>
-
 </body>
 </html>
