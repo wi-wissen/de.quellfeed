@@ -2,9 +2,7 @@
   <f7-page name="settings-data" @page:beforein="onPageIn" @page:beforeout="onPageOut">
     <f7-navbar>
       <f7-nav-left>
-        <f7-link back class="nav-icon-link">
-          <AppIcon name="arrow-back-outline" :label="$t('common.back')" />
-        </f7-link>
+        <BackLink />
       </f7-nav-left>
       <f7-nav-title>{{ $t('settings.sections.data.title') }}</f7-nav-title>
     </f7-navbar>
@@ -57,7 +55,7 @@
 
     <!-- Archive — the same bookmark format, its own file: a round trip restores
          each article onto the shelf it came from. -->
-    <f7-block-title>{{ $t('nav.archive') }}</f7-block-title>
+    <f7-block-title>{{ $t('list.archive') }}</f7-block-title>
     <f7-list strong inset dividers>
       <f7-list-item class="settings-action-item" :title="$t('settings.importArchive')" @click="importArchive">
         <template #media>

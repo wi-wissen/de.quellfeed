@@ -5,29 +5,26 @@
    missing from a palette keeps the *previous* theme's value when the theme changes.
    tests/theme.test.js enforces the parity. */
 :root {
-  --q-accent: #1d3d8f;
-  --q-accent-rgb: 29, 61, 143;
-  --q-text: #172033;
-  --q-text-muted: #617089;
+  --q-accent: #0e6b63;
+  --q-accent-rgb: 14, 107, 99;
+  --q-on-accent: #ffffff;
+  --q-text: #101113;
+  --q-text-muted: #63656b;
   --q-bg: #ffffff;
-  --q-surface: #ffffff;
+  --q-surface: #f1f1f3;
   --q-surface-elevated: #ffffff;
-  --q-border: #dde3ec;
+  --q-border: #e6e6e9;
   --q-bar-bg: #ffffff;
-  --q-bar-border: rgba(137, 154, 179, 0.22);
-  --q-input-bg: #ffffff;
+  --q-bar-border: #e6e6e9;
+  --q-input-bg: #f1f1f3;
   --q-shadow: 0 18px 40px rgba(23, 32, 51, 0.05);
   --q-danger: #b42318;
   --q-warning: #d97706;
   --q-success: #11795a;
-  --q-saved-bar: var(--q-accent);
-  --q-navbar-title-size: clamp(1rem, 0.94rem + 0.45vw, 1.18rem);
-  --q-toolbar-label-size: clamp(0.76rem, 0.72rem + 0.25vw, 0.92rem);
 
   --f7-theme-color: var(--q-accent);
   /* Framework7 mixes every partially transparent theme tint (ripples, highlights) from
-     this triplet. It used to be a hardcoded blue, so those tints stayed blue in the
-     sepia, dark and slate themes. */
+     this triplet. It has to follow the theme, or those tints keep the light theme's colour. */
   --f7-theme-color-rgb: var(--q-accent-rgb);
   --f7-page-bg-color: var(--q-bg);
   --f7-bars-bg-color: var(--q-bar-bg);
@@ -36,21 +33,16 @@
   --f7-navbar-bg-color: var(--q-bar-bg);
   --f7-navbar-text-color: var(--q-text);
   --f7-navbar-link-color: var(--q-text);
-  --f7-navbar-title-font-size: var(--q-navbar-title-size);
   --f7-toolbar-bg-color: var(--q-bar-bg);
   --f7-toolbar-text-color: var(--q-text);
   --f7-tabbar-link-inactive-color: var(--q-text-muted);
   --f7-tabbar-link-active-color: var(--q-accent);
-  /* Framework7 9 derives the tab highlight from its Material You palette (a greyed-out
-     blue) and sets the tab bar border to transparent. Both are pinned to the brand. */
-  --f7-tabbar-link-active-border-color: var(--q-accent);
-  --f7-toolbar-border-color: var(--q-bar-border);
   --f7-list-bg-color: var(--q-surface-elevated);
   /* F7 paints `.list-strong ul` and the floating label of outline inputs inside a
      strong list from this one variable (bundle: 3552-3555, 10636-10642). Its default
      is a hardcoded #fff / #1c1c1d, which showed up as a white label patch in the
      dark/sepia/slate themes. */
-  --f7-list-strong-bg-color: var(--q-surface-elevated);
+  --f7-list-strong-bg-color: var(--q-surface);
   --f7-list-item-title-text-color: var(--q-text);
   --f7-list-item-after-text-color: var(--q-text-muted);
   --f7-list-item-text-text-color: var(--q-text-muted);
@@ -94,55 +86,47 @@ body,
 }
 
 body {
-  font-family: Inter, 'Segoe UI', sans-serif;
+  /* The platform's own UI typeface — San Francisco on iOS, Roboto on Android. */
+  font-family:
+    system-ui,
+    -apple-system,
+    Roboto,
+    'Segoe UI',
+    sans-serif;
 }
 
 .safe-areas {
   background: var(--q-bg);
 }
 
-.navbar,
-.toolbar,
-.tabbar {
-  background: var(--q-bar-bg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+/* ── Bars ───────────────────────────────────────────────────────
+   Drawn by Framework7: floating glass on iOS, flat Material bars on Android. We hand it our
+   colours and nothing else — an opaque background or a border of our own on .navbar or
+   .toolbar is what used to make both platforms look like neither. */
+:root.ios,
+:root.ios.dark {
+  --f7-glass-bg-color: color-mix(in srgb, var(--q-surface-elevated) 82%, transparent);
+  --f7-glass-shadow: 0 0 0 0.5px var(--q-border), 0 6px 22px rgba(0, 0, 0, 0.1);
+  --f7-navbar-large-title-padding-left: 20px;
+  --f7-tabbar-link-inactive-color: var(--q-text-muted);
+  --f7-tabbar-link-highlight-bg-color: transparent;
+  --f7-tabbar-label-font-size: 11px;
 }
 
-.navbar::after,
-.toolbar::before,
-.toolbar::after {
-  background: var(--q-bar-border);
-}
-
-.navbar .title {
-  color: var(--q-text);
-  font-size: var(--q-navbar-title-size);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+/* Framework7 sets the tab colours on the .md class itself, past anything on :root. */
+:root.md,
+:root.md.dark {
+  --f7-tabbar-link-active-color: var(--q-accent);
+  --f7-tabbar-link-active-border-color: transparent;
+  --f7-tabbar-link-inactive-color: var(--q-text-muted);
+  --f7-navbar-title-font-weight: 400;
 }
 
 .nav-icon-link,
-.toolbar .link,
-.navbar .link {
+.toolbar .link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  color: var(--q-text);
-}
-
-.navbar .right {
-  gap: 0.125rem;
-}
-
-.navbar .right .link,
-.navbar .left .link,
-.navbar .nav-icon-link {
-  min-width: 2.25rem;
-  min-height: 2.25rem;
-  padding: 0;
 }
 
 .tabbar .tab-link {
@@ -153,36 +137,346 @@ body {
   color: var(--q-accent);
 }
 
-.tabbar-label {
-  font-size: var(--q-toolbar-label-size);
+.md .views > .tabbar {
+  background: var(--q-surface);
+}
+
+/* Material marks the active tab with a pill behind the icon. */
+.md .tabbar .tab-link {
+  gap: 4px;
+}
+
+.md .tabbar .tab-icon-stack::before {
+  content: '';
+  position: absolute;
+  inset: -4px -20px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--q-accent) 22%, transparent);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.md .tabbar .tab-link-active .tab-icon-stack::before {
+  opacity: 1;
+  transform: none;
+}
+
+.ios .tabbar .tab-link {
+  gap: 3px;
 }
 
 .tab-icon-stack {
   position: relative;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 1.5rem;
   height: 1.5rem;
 }
 
-.tab-icon {
+.tab-icon-stack .tab-icon {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.tab-icon--filled {
+/* The filled twin of a tab icon fades in when the tab is active. */
+.tab-icon--filled,
+.tab-link-active .tab-icon--outline {
   opacity: 0;
 }
 
-/* Tabs whose icon has an outline/filled pair (saved, archive): the filled twin
-   fades in when the tab is active, matching how the feed icon gains color. */
-.tab-link-stacked.tab-link-active .tab-icon--filled {
+.tab-link-active .tab-icon--filled {
   opacity: 1;
 }
 
-.tab-link-stacked.tab-link-active .tab-icon--outline {
-  opacity: 0;
+.ios .tabbar .toolbar-inner {
+  gap: 10px;
+}
+
+.ios .tabbar .search-pane {
+  flex: 0 0 64px;
+  width: 64px;
+}
+
+.md .tabbar .search-pane {
+  display: none;
+}
+
+.add-fab a {
+  --f7-fab-bg-color: var(--q-accent);
+  --f7-fab-text-color: var(--q-on-accent);
+  background: var(--q-accent);
+  color: var(--q-on-accent);
+}
+
+.add-fab .app-icon {
+  font-size: 1.75rem;
+}
+
+.add-fab a {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+}
+
+/* The three tab roots carry their name big, on one line with their action. */
+.root-navbar {
+  --f7-navbar-inner-padding-left: 20px;
+  --f7-navbar-inner-padding-right: 20px;
+  --f7-navbar-title-font-size: 2.125rem;
+  --f7-navbar-title-font-weight: 700;
+  --f7-navbar-title-line-height: 1.2;
+}
+
+.root-navbar .title {
+  margin-right: auto;
+  /* Framework7 centres the title with an inline `left` when nothing stands beside it. */
+  left: 0 !important;
+  letter-spacing: -0.02em;
+}
+
+/* Glass works behind small buttons; a big headline over moving text needs calm ground. */
+.ios .root-navbar {
+  background: var(--q-bg);
+}
+
+:root.md .root-navbar {
+  --f7-navbar-height: 88px;
+  --f7-navbar-title-font-size: 2rem;
+  --f7-navbar-title-font-weight: 400;
+}
+
+.md .root-navbar .title {
+  letter-spacing: 0;
+}
+
+/* ── List head: search, switch, filter chips ────────────────── */
+.list-head {
+  background: var(--q-bg);
+  padding-bottom: 4px;
+}
+
+/* On Android there is no navbar above the lists: the search field IS the top of the
+   screen and stays there, below the status bar. */
+.md .list-head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-top: calc(8px + var(--f7-safe-area-top));
+}
+
+.list-search {
+  padding: 0 20px 12px;
+}
+
+.md .list-search {
+  padding-inline: 16px;
+}
+
+.list-search__field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 6px 0 16px;
+  border-radius: 28px;
+  background: var(--q-surface);
+  color: var(--q-text-muted);
+}
+
+.md .list-search__field {
+  height: 56px;
+  padding-left: 20px;
+}
+
+.list-search__field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--q-accent);
+}
+
+.list-search__field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--q-text);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.list-search__field input::placeholder {
+  color: var(--q-text-muted);
+  opacity: 1;
+}
+
+.list-search__field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.list-head button,
+.article-card__action,
+.quelled-note button,
+.summary-action,
+.reading-bar button,
+.display-sheet button {
+  appearance: none;
+  width: auto;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.list-head button:focus-visible,
+.article-card__action:focus-visible,
+.quelled-note button:focus-visible,
+.summary-action:focus-visible,
+.reading-bar button:focus-visible,
+.display-sheet button:focus-visible {
+  outline: 2px solid var(--q-accent);
+  outline-offset: 2px;
+}
+
+/* ── Undo toast: above the tab bar and the reading bar, in the page's inverse ── */
+:root .toast.toast-bottom {
+  --f7-toast-bg-color: var(--q-text);
+  --f7-toast-text-color: var(--q-bg);
+  --f7-toast-border-radius: 16px;
+  right: 16px;
+  bottom: calc(96px + var(--f7-safe-area-bottom));
+  left: 16px;
+  width: auto;
+  margin: 0 auto;
+  border-radius: 16px;
+}
+
+.toast .toast-button {
+  --f7-button-text-color: inherit;
+  color: inherit;
+  font-weight: 700;
+}
+
+.list-search__clear {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.list-switch {
+  display: flex;
+  margin: 0 20px 4px;
+}
+
+.list-head .list-switch button,
+.list-head .list-chips button {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ios .list-switch {
+  padding: 3px;
+  border-radius: 22px;
+  background: var(--q-surface);
+}
+
+.ios .list-head .list-switch button {
+  flex: 1;
+  height: 38px;
+  border-radius: 19px;
+  color: var(--q-text-muted);
+}
+
+.ios .list-head .list-switch button[aria-pressed='true'] {
+  background: var(--q-surface-elevated);
+  color: var(--q-text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+/* Dark surfaces cannot get lighter by "elevated" alone — the track has the same tone. */
+.ios.dark .list-head .list-switch button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--q-text) 18%, var(--q-surface));
+}
+
+.list-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 20px 8px;
+  scrollbar-width: none;
+}
+
+.list-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.list-head .list-chips button {
+  flex: none;
+  max-width: 15rem;
+  height: 40px;
+  padding: 0 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 20px;
+  background: var(--q-surface);
+}
+
+.list-head .list-chips button[aria-pressed='true'] {
+  background: var(--q-text);
+  color: var(--q-bg);
+}
+
+.md .list-switch {
+  gap: 8px;
+  margin-inline: 16px;
+}
+
+.md .list-chips {
+  padding-inline: 16px;
+}
+
+/* Material filter chips: outlined, tonal once selected. */
+.md .list-head .list-switch button,
+.md .list-head .list-chips button {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--q-text-muted);
+  font-weight: 500;
+}
+
+.md .list-head .list-switch button[aria-pressed='true'],
+.md .list-head .list-chips button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--q-accent) 18%, var(--q-bg));
+  color: var(--q-text);
+  box-shadow: none;
+}
+
+/* Room to scroll the last row out from under the floating button. */
+.md .article-list .page-content {
+  padding-bottom: calc(96px + var(--f7-tabbar-icons-height) + var(--f7-safe-area-bottom));
+}
+
+.quelled-note {
+  margin: 0;
+  padding: 14px 20px 24px;
+  color: var(--q-text-muted);
+  font-size: 0.9375rem;
+}
+
+.quelled-note button {
+  min-height: 44px;
+  padding: 0 6px;
+  color: var(--q-accent);
+  font-weight: 600;
 }
 
 .app-icon {
@@ -259,11 +553,6 @@ body {
   height: 100%;
 }
 
-.article-card__link-icon {
-  margin-right: 0.15em;
-  transform: translateY(-0.05em);
-}
-
 .color-accent {
   color: var(--q-accent);
 }
@@ -302,6 +591,11 @@ body {
 
 .list ul {
   background: var(--q-surface-elevated);
+}
+
+/* A grouped list is a quiet filled block on the page, as in both systems' settings. */
+.list-strong ul {
+  background: var(--q-surface);
 }
 
 /* Full-bleed lists need the edge hairlines; inset lists already have a rounded
@@ -349,7 +643,6 @@ body {
 .feed-item-url,
 .empty-state,
 .article-card__meta,
-.article-card__excerpt,
 .settings-note {
   color: var(--q-text-muted);
 }
@@ -438,7 +731,7 @@ body {
 .button-fill,
 .button.button-fill {
   background: var(--q-accent);
-  color: #fff;
+  color: var(--q-on-accent);
 }
 
 /* ── Settings notes ─────────────────────────────────────────────
@@ -548,53 +841,294 @@ body {
   line-height: 1.4;
 }
 
-/* ── AI summary card (above the article) ────────────────────── */
-.summary-card {
-  margin: 12px var(--f7-list-inset-side-margin, 16px) 0;
-  padding: 12px 14px;
-  border: 1px solid var(--q-border);
-  border-radius: 14px;
-  background: var(--q-surface-elevated);
+/* ── Reading view: headline, summary, action bar ───────────── */
+.reading-header {
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem 1rem;
 }
 
-.summary-card--note {
-  padding: 8px 14px;
-  font-size: 0.85rem;
+.ios .reading-header {
+  padding-top: 0;
+}
+
+.reading-header__meta {
+  margin: 0 0 0.6rem;
+  color: var(--q-text-muted);
+  font-family:
+    system-ui,
+    -apple-system,
+    Roboto,
+    sans-serif;
+  font-size: 0.875rem;
+}
+
+.reading-header__title {
+  margin: 0 0 1.1rem;
+  font-size: clamp(1.7em, 1.5em + 1vw, 2.4em);
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.reading-note {
+  padding: 8px 20px;
+  font-size: 0.875rem;
   color: var(--q-text-muted);
   text-align: center;
+}
+
+.summary-card,
+.summary-action {
+  background: color-mix(in srgb, var(--q-accent) 12%, var(--q-bg));
+}
+
+.summary-card {
+  padding: 16px 18px 18px;
+  border-radius: 20px;
 }
 
 .summary-card__label {
   display: flex;
   align-items: center;
-  gap: 0.35em;
-  font-size: 0.78rem;
+  gap: 0.5em;
+  margin: 0;
+  color: var(--q-accent);
+  font-family:
+    system-ui,
+    -apple-system,
+    Roboto,
+    sans-serif;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--q-text-muted);
-  margin-bottom: 0.4rem;
 }
 
 .summary-card__text {
-  margin: 0;
+  margin: 0.5rem 0 0;
   color: var(--q-text);
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
-.summary-card__body--loading {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  color: var(--q-text-muted);
-}
-
-.summary-card__action {
+.reading-header .summary-action {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4em;
+  gap: 0.5em;
+  width: 100%;
+  min-height: 50px;
+  border-radius: 25px;
+  background: color-mix(in srgb, var(--q-accent) 12%, var(--q-bg));
   color: var(--q-accent);
+  font-family:
+    system-ui,
+    -apple-system,
+    Roboto,
+    sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.md .reading-header .summary-action {
+  width: auto;
+  padding: 0 22px 0 18px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.reading-page .page-content {
+  padding-bottom: calc(112px + var(--f7-safe-area-bottom));
+}
+
+.reading-bar {
+  position: absolute;
+  z-index: 500;
+  inset-inline: 0;
+  bottom: calc(20px + var(--f7-safe-area-bottom));
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0 calc(16px + var(--f7-safe-area-right)) 0 calc(16px + var(--f7-safe-area-left));
+  pointer-events: none;
+}
+
+.md .reading-bar {
+  justify-content: center;
+}
+
+.reading-bar > * {
+  pointer-events: auto;
+}
+
+.reading-bar__pane {
+  display: flex;
+  align-items: center;
+  height: 58px;
+  padding: 0 8px;
+  border-radius: 29px;
+  background: color-mix(in srgb, var(--q-surface-elevated) 82%, transparent);
+  color: var(--q-text);
+  box-shadow:
+    0 0 0 0.5px var(--q-border),
+    0 6px 22px rgba(0, 0, 0, 0.14);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+}
+
+.md .reading-bar__pane {
+  height: 64px;
+  border-radius: 32px;
+  background: var(--q-surface);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+}
+
+.reading-bar .reading-bar__button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+}
+
+.reading-bar .app-icon {
+  font-size: 1.5rem;
+}
+
+.reading-bar__button:disabled {
+  opacity: 0.35;
+}
+
+.reading-bar .reading-bar__primary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 58px;
+  margin-left: auto;
+  padding: 0 24px 0 20px;
+  border-radius: 29px;
+  background: var(--q-accent);
+  color: var(--q-on-accent);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.md .reading-bar .reading-bar__primary {
+  height: 64px;
+  margin-left: 0;
+  border-radius: 20px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* ── Display sheet: size, typeface, width, theme ───────────── */
+.display-sheet {
+  --f7-sheet-border-radius: 28px;
+}
+
+.display-sheet__content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 10px 20px calc(24px + var(--f7-safe-area-bottom));
+}
+
+.display-sheet__handle {
+  align-self: center;
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--q-border);
+}
+
+.display-sheet__size {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.display-sheet .display-sheet__size button {
+  width: 76px;
+  height: 48px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--q-text) 7%, transparent);
+  font-size: 1rem;
+}
+
+.display-sheet .display-sheet__size button:last-child {
+  font-size: 1.55rem;
+}
+
+.display-sheet__size button:disabled {
+  opacity: 0.4;
+}
+
+.display-sheet__dots {
+  display: flex;
+  gap: 14px;
+}
+
+.display-sheet__dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--q-text) 20%, transparent);
+}
+
+.display-sheet__dots .is-active {
+  background: var(--q-accent);
+}
+
+.display-sheet__row {
+  display: flex;
+  gap: 10px;
+}
+
+.display-sheet .display-sheet__row button {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 6px;
+  border: 2px solid var(--q-border);
+  border-radius: 16px;
+  font-size: 0.9375rem;
+}
+
+.display-sheet .display-sheet__row button[aria-pressed='true'] {
+  border-color: var(--q-accent);
+}
+
+/* Four names of very different length: each gets the room its word needs. */
+.display-sheet .display-sheet__row--themes button {
+  flex: 1 1 auto;
+  padding: 0 4px;
+  font-size: 0.875rem;
+}
+
+.display-sheet .display-sheet__row--themes {
+  gap: 8px;
+}
+
+/* Bleeds to the sheet's edge, so a cut-off name says there is more to scroll to. */
+.display-sheet__row--scroll {
+  margin: 0 -20px;
+  padding: 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.display-sheet__row--scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.display-sheet .display-sheet__row--scroll button {
+  flex: none;
+  padding: 0 16px;
 }
 
 /* Family and size come inline from the store — a preview that does not render in
@@ -609,12 +1143,12 @@ body {
 /* ── Article card ───────────────────────────────────────────── */
 .article-card {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px 16px;
+  align-items: stretch;
+  gap: 14px;
+  padding: 16px 20px;
   border-bottom: 1px solid var(--q-border);
   position: relative;
-  background: var(--q-surface-elevated);
+  background: var(--q-bg);
 }
 
 /* The whole card is the click target (it opens the reading view), so it has to look like
@@ -634,7 +1168,7 @@ body {
   .article-card:hover {
     /* Tinted with --q-text so it works in every theme: a fixed grey would be invisible on
        the OLED-black theme and muddy in sepia. */
-    background: color-mix(in srgb, var(--q-text) 6%, var(--q-surface-elevated));
+    background: color-mix(in srgb, var(--q-text) 6%, var(--q-bg));
   }
 
   .article-card:active {
@@ -648,7 +1182,7 @@ body {
 .article-card:focus-visible {
   outline: 2px solid var(--q-accent);
   outline-offset: -2px;
-  background: color-mix(in srgb, var(--q-text) 6%, var(--q-surface-elevated));
+  background: color-mix(in srgb, var(--q-text) 6%, var(--q-bg));
 }
 
 /* A click on the card's chrome (padding, thumbnail, the gap between the lines) must not
@@ -663,84 +1197,121 @@ body {
 
 @media (hover: hover) and (pointer: fine) {
   .article-card__meta,
-  .article-card__title,
-  .article-card__excerpt {
+  .article-card__title {
     -webkit-user-select: text;
     user-select: text;
   }
 }
 
-.article-card.is-saved::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--q-saved-bar);
-  border-radius: 0 2px 2px 0;
-}
-
-.article-card__meta {
-  font-size: 12px;
-  margin-bottom: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.article-card__title {
-  font-size: 15px;
-  line-height: 1.3;
-  color: var(--q-text);
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin: 0 0 4px;
-}
-
-.article-card__title.unread {
-  font-weight: 700;
-}
-
-.article-card__excerpt {
-  font-size: 13px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin: 0;
-  line-height: 1.4;
-}
-
 .article-card__text {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: 6px;
   min-width: 0;
 }
 
-.article-card__thumb {
-  flex-shrink: 0;
-  border-radius: 14px;
+.article-card__source {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--q-text-muted);
+  font-size: 0.8125rem;
+}
+
+.article-card__source-name {
   overflow: hidden;
-  background: var(--q-surface);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.article-card__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  object-fit: contain;
+}
+
+.article-card__initial {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.article-card__title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--q-text);
+  font-size: 1.0625rem;
+  line-height: 1.28;
+  letter-spacing: -0.008em;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* Read articles step back, unread ones carry the weight. */
+.article-card:not(.is-unread) .article-card__title {
+  color: var(--q-text-muted);
+}
+
+.article-card__title.unread {
+  font-weight: 600;
+}
+
+.article-card__meta {
+  margin-top: auto;
+  padding-top: 2px;
+  font-size: 0.8125rem;
+}
+
+.article-card__side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.article-card__thumb {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--q-border) 72%, transparent);
+  width: 92px;
+  height: 76px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--q-surface);
 }
 
 .article-card__thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: inherit;
 }
 
-.article-card__thumb--favicon img {
-  width: 56%;
-  height: 56%;
-  object-fit: contain;
+/* 44px to hit, but only the icon to see: the margins let it share the meta line. */
+.article-card .article-card__action {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: auto -10px -12px 0;
+  color: var(--q-text-muted);
+}
+
+/* Accent only where it says something: a filled bookmark is "saved". */
+.article-card .article-card__action[aria-pressed='true'] {
+  color: var(--q-accent);
 }
 
 /* ── Reading view iframe ────────────────────────────────────── */
@@ -787,12 +1358,21 @@ body {
    used to carry this class, so the Saved list still picked up the generic list rules
    and drew an edge hairline the Feed list never had — the stray line at the end. */
 .article-list .list {
+  --f7-list-media-item-padding-vertical: 0px;
+  --f7-list-media-item-padding-horizontal: 0px;
   margin: 0;
 }
 
 .article-list .list ul {
+  background: var(--q-bg);
   border-top: none;
   border-bottom: none;
+}
+
+/* The first row follows the switch directly, and every row draws its own rule. */
+.article-list .list ul::before,
+.article-list .list ul::after {
+  display: none;
 }
 
 .article-list .article-card-item .item-content,
@@ -808,16 +1388,6 @@ body {
 /* The card draws its own rule between items — Framework7's item divider would be a
    second one on top of it. */
 .article-list .article-card-item .item-inner::after {
-  display: none;
-}
-
-/* The bar answers each list's question. In the feed: "which of these did I save?"
-   In the reading list and the archive every article is saved, so there it answers
-   the question that matters there instead: "which of these are still unread?" —
-   the bold title alone was too quiet a signal on a device. Same bar, same accent;
-   read cards show nothing. */
-.saved-list .article-card.is-saved:not(.is-unread)::before,
-.archive-list .article-card.is-saved:not(.is-unread)::before {
   display: none;
 }
 
@@ -845,54 +1415,19 @@ body {
 }
 
 /* ── Read-aloud player (ReadingView) ──────────────────────────────────────────
-   A transport bar, not a status line: the reader is listening, so the controls
-   have to be reachable with a thumb and readable at a glance. The highlight of the
-   paragraph being spoken lives INSIDE the article iframe and is injected there by
-   ReadingView — it cannot be styled from here. */
-.speech-player .toolbar-inner {
-  gap: 0.15rem;
-  padding: 0 0.35rem;
+   A transport bar, not a status line: the reader is listening, so the controls have to be
+   reachable with a thumb and readable at a glance. The highlight of the paragraph being
+   spoken lives INSIDE the article iframe and is injected there by ReadingView — it cannot
+   be styled from here. */
+.speech-player__pane {
+  flex: 1;
+  height: 68px;
+  border-radius: 34px;
 }
 
-/* 40px, not the 44px of a nav icon: five controls plus the position have to fit into
-   F7's toolbar height (44px on iOS), and growing the bar would desynchronise the
-   bottom padding F7 gives the page content from `--f7-toolbar-height`.
-
-   TWO classes on purpose. The global `.toolbar .link` rule near the top of this file
-   pins min-width/min-height to 2.75rem (44px), and Framework7 itself stretches toolbar
-   links to bar height — both beat any single-class 40px rule on specificity, which is
-   exactly how this button shipped as a 44x48 ellipse twice. This selector ties the
-   global rule and wins by source order; the max-* caps make inherited stretching
-   irrelevant no matter who sets it. */
-.speech-player .speech-player__button {
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
-  max-width: 40px;
-  max-height: 40px;
-  align-self: center;
-  padding: 0;
-  justify-content: center;
-  color: var(--q-text);
-}
-
-/* The one circle in the bar. */
-.speech-player .speech-player__button--main {
-  aspect-ratio: 1;
-  border-radius: 50%;
+.reading-bar .speech-player__main {
   background: var(--q-accent);
-}
-
-.speech-player__button--main .app-icon {
-  color: #fff;
-  font-size: 1.15rem;
-}
-
-.speech-player__button.disabled {
-  opacity: 0.3;
-  pointer-events: none;
+  color: var(--q-on-accent);
 }
 
 .speech-player__status {

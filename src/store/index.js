@@ -112,6 +112,10 @@ export const useQuellStore = defineStore('quell', {
     feedArticles() {
       return this.articles.filter(a => Boolean(a.feedId) && (this.settings.showQuelled || !a.isQuelled))
     },
+    /** How many feed articles the AI filter holds back — the Feed tab says so. */
+    quelledCount() {
+      return this.articles.filter(a => Boolean(a.feedId) && a.isQuelled).length
+    },
     // The Saved tab's first segment: saved, but not yet filed away into the archive.
     savedArticles() {
       return this.articles.filter(a => a.isSaved && !a.isArchived)

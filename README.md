@@ -86,9 +86,22 @@ exports as data URIs and [`AppIcon.vue`](src/components/AppIcon.vue) renders it 
 network, no custom element, no lazy loading. `tests/icons.test.js` fails the build if an
 icon name is used that the registry does not know, or if the web component ever returns.
 
+## Navigation
+
+Three tabs: **reading list** (where the app opens), **feeds**, **settings**. The archive is
+the other half of the reading list, behind a switch at its top. Bars, sheets and gestures
+are Framework7's own: floating glass on iOS, flat Material bars on Android. `app.css` hands
+them colours and does not repaint them. What the platforms *place* differently goes through
+[`isMaterial()`](src/utils/platform.js): on Android `+` is a floating button and the search
+field stands on top of the list; on iOS `+` sits in the navbar and search opens from the
+round button beside the tabs.
+
+Archiving, from a card or from the article, shows an undo toast
+([`archiveUndo.js`](src/utils/archiveUndo.js)).
+
 ## Adding feeds and links
 
-The **`+`** in the navbar follows the tab you are in: Feed → subscribe, Saved → save a
+The **`+`** follows the tab you are in: Feeds → subscribe, reading list → save a
 link. Long-press it for the other one. Long-pressing an article card opens every quick
 action it has, for anyone who does not know the card can be swiped.
 
@@ -100,7 +113,7 @@ that expected them found nothing.
 
 **Saving a link** ([AddLinkPage](src/pages/AddLinkPage.vue)) keeps a single article without
 subscribing to the site. Such articles have `feedId: null`, are saved by definition, and
-appear **only** under Saved — never in the Feed tab. Since no feed can bring them back,
+appear **only** on the reading list — never in the Feeds tab. Since no feed can bring them back,
 unsaving one *deletes* it.
 
 ## Sharing into the app (Android)
@@ -293,7 +306,8 @@ src/
   routes.js          Framework7 routes
   store/index.js     the one Pinia store (options style), global as $store
   pages/             Feed · Saved · ReadingView · AddFeed · AddLink · settings/
-  components/        ArticleCard (swipe + hold actions), AppIcon
+  components/        ArticleCard (swipe + hold actions) · ListSearch · AddButton ·
+                     ReadingDisplaySheet · AppIcon
   utils/             http · feedParser · articleParser · articleText · speech ·
                      mediaSession · sync · webdav · karakeep · linkwarden · ai ·
                      shareTarget · icons · fonts · theme · favicon · opml · bookmarks

@@ -1,24 +1,19 @@
 <template>
-  <f7-page name="settings" @page:beforein="onPageIn" @page:beforeout="onPageOut">
-    <f7-navbar>
-      <f7-nav-left>
-        <f7-link back class="nav-icon-link">
-          <AppIcon name="arrow-back-outline" :label="$t('common.back')" />
-        </f7-link>
-      </f7-nav-left>
+  <f7-page name="settings">
+    <f7-navbar class="root-navbar" inner-class="navbar-inner-left-title">
       <f7-nav-title>{{ $t('settings.title') }}</f7-nav-title>
     </f7-navbar>
 
-    <f7-list strong inset dividers class="settings-index">
+    <f7-list v-for="(group, index) in groups" :key="index" strong inset dividers-ios class="settings-index">
       <f7-list-item
-        v-for="section in sections"
+        v-for="section in group"
         :key="section.route"
         :link="section.route"
         :title="$t(`settings.sections.${section.id}.title`)"
         :footer="$t(`settings.sections.${section.id}.subtitle`)"
       >
         <template #media>
-          <AppIcon :name="section.icon" :class="section.color" />
+          <AppIcon :name="section.icon" class="color-accent" />
         </template>
       </f7-list-item>
     </f7-list>
@@ -31,29 +26,24 @@
 </template>
 
 <script>
-import { hidesTabbar } from '../../utils/tabbar.js'
-
 export default {
   name: 'SettingsPage',
-
-  mixins: [hidesTabbar],
 
   data() {
     return {
       appVersion: __APP_VERSION__,
-      sections: [
-        {
-          id: 'appearance',
-          route: '/settings/appearance/',
-          icon: 'color-palette-outline',
-          color: 'color-accent',
-        },
-        { id: 'feeds', route: '/settings/feeds/', icon: 'logo-rss', color: 'color-warning' },
-        { id: 'sync', route: '/settings/sync/', icon: 'cloud-outline', color: 'color-success' },
-        { id: 'paywall', route: '/settings/paywall/', icon: 'lock-open-outline', color: 'color-warning' },
-        { id: 'ai', route: '/settings/ai/', icon: 'sparkles-outline', color: 'color-accent' },
-        { id: 'data', route: '/settings/data/', icon: 'swap-vertical-outline', color: 'color-success' },
-        { id: 'advanced', route: '/settings/advanced/', icon: 'construct-outline', color: 'color-muted' },
+      groups: [
+        [
+          { id: 'ai', route: '/settings/ai/', icon: 'sparkles-outline' },
+          { id: 'appearance', route: '/settings/appearance/', icon: 'text-outline' },
+          { id: 'feeds', route: '/settings/feeds/', icon: 'logo-rss' },
+        ],
+        [
+          { id: 'sync', route: '/settings/sync/', icon: 'cloud-outline' },
+          { id: 'paywall', route: '/settings/paywall/', icon: 'lock-open-outline' },
+          { id: 'data', route: '/settings/data/', icon: 'swap-vertical-outline' },
+          { id: 'advanced', route: '/settings/advanced/', icon: 'construct-outline' },
+        ],
       ],
     }
   },

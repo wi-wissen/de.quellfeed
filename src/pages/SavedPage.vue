@@ -1,91 +1,98 @@
 <template>
-  <f7-page name="saved" class="article-list saved-list">
-    <f7-navbar>
+  <f7-page name="saved" class="article-list" :class="segment === 'archive' ? 'archive-list' : 'saved-list'">
+    <f7-navbar v-if="!material" class="root-navbar" inner-class="navbar-inner-left-title">
       <f7-nav-title>{{ $t('nav.saved') }}</f7-nav-title>
       <f7-nav-right>
-        <!-- Tap saves a link — that is what this tab is. Hold for the other way in. -->
-        <f7-link ref="addButton" class="nav-icon-link" @click="onAdd">
-          <AppIcon name="add-outline" :label="$t('add.title')" />
-        </f7-link>
-        <f7-link href="/settings/" class="nav-icon-link">
-          <AppIcon name="settings-outline" :label="$t('settings.title')" />
-        </f7-link>
+        <AddButton tab="saved" :f7router="f7router" />
       </f7-nav-right>
     </f7-navbar>
 
-    <template v-if="articles.length === 0">
-      <div class="empty-state">
-        <div class="empty-state__icon">
-          <AppIcon name="bookmark-outline" size="xl" />
-        </div>
-        <p class="empty-state__text">{{ $t('saved.empty') }}</p>
+    <div class="list-head">
+      <ListSearch v-model="query" :placeholder="$t('list.searchSaved')" />
+      <div class="list-switch" role="group" :aria-label="$t('nav.saved')">
+        <button
+          v-for="id in ['open', 'archive']"
+          :key="id"
+          type="button"
+          :aria-pressed="segment === id"
+          @click="segment = id"
+        >
+          {{ $t(`list.${id}`) }}
+        </button>
       </div>
-    </template>
+    </div>
 
-    <template v-else>
-      <f7-list media-list no-hairlines class="no-margin-top">
-        <ArticleCard
-          v-for="article in articles"
-          :key="article.id"
-          :article="article"
-          :source-label="$store.getSourceLabel(article)"
-          context="saved"
-          @tap="openArticle"
-          @toggle-save="toggleSave"
-          @toggle-read="toggleRead"
-          @remove="removeArticle"
-        />
-      </f7-list>
+    <div v-if="articles.length === 0" class="empty-state">
+      <div class="empty-state__icon">
+        <AppIcon :name="emptyIcon" size="xl" />
+      </div>
+      <p class="empty-state__text">{{ emptyText }}</p>
+    </div>
+
+    <f7-list v-else media-list no-hairlines class="no-margin-top">
+      <ArticleCard
+        v-for="article in articles"
+        :key="article.id"
+        :article="article"
+        :source-label="$store.getSourceLabel(article)"
+        :context="segment === 'archive' ? 'archive' : 'saved'"
+        @tap="openArticle"
+        @toggle-save="toggleSave"
+        @toggle-read="toggleRead"
+        @remove="removeArticle"
+      />
+    </f7-list>
+
+    <template #fixed>
+      <AddButton v-if="material" fab tab="saved" :f7router="f7router" />
     </template>
   </f7-page>
 </template>
 
 <script>
 import ArticleCard from '../components/ArticleCard.vue'
-import { addForTab, openAddMenu, bindLongPress } from '../utils/addMenu.js'
+import AddButton from '../components/AddButton.vue'
+import ListSearch from '../components/ListSearch.vue'
+import { isMaterial } from '../utils/platform.js'
+import { matchesQuery } from '../utils/listSearch.js'
 
 export default {
   name: 'SavedPage',
 
-  components: { ArticleCard },
+  components: { ArticleCard, AddButton, ListSearch },
 
   props: {
     f7router: Object,
     f7route: Object,
   },
 
+  data() {
+    return {
+      material: isMaterial(),
+      // 'open' is the reading list, 'archive' what was filed away from it.
+      segment: 'open',
+      query: '',
+    }
+  },
+
   computed: {
-    // The reading list only — the archive is its own tab (ArchivePage).
-    articles() {
-      return this.$store.savedArticles
+    shelf() {
+      return this.segment === 'archive' ? this.$store.archivedArticles : this.$store.savedArticles
     },
-  },
-
-  created() {
-    this.unbindLongPress = null
-  },
-
-  mounted() {
-    this.unbindLongPress = bindLongPress(this.addButtonEl(), this.openAddMenu)
-  },
-
-  beforeUnmount() {
-    this.unbindLongPress?.()
+    articles() {
+      return this.shelf.filter(a => matchesQuery(a, this.$store.getSourceLabel(a), this.query))
+    },
+    emptyIcon() {
+      if (this.query) return 'search-outline'
+      return this.segment === 'archive' ? 'archive-outline' : 'bookmark-outline'
+    },
+    emptyText() {
+      if (this.query) return this.$t('list.noResults')
+      return this.$t(this.segment === 'archive' ? 'archive.empty' : 'saved.empty')
+    },
   },
 
   methods: {
-    // f7-link is a component, so the ref is the instance — the <a> we need to listen on
-    // is its root element.
-    addButtonEl() {
-      const ref = this.$refs.addButton
-      return ref?.$el || ref || null
-    },
-    onAdd() {
-      addForTab(this.f7router, 'saved')
-    },
-    openAddMenu() {
-      openAddMenu(this.f7router, this.$t.bind(this), 'saved')
-    },
     openArticle(article) {
       this.f7router.navigate('/article/', { props: { articleId: article.id } })
     },

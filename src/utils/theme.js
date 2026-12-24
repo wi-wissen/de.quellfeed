@@ -12,30 +12,32 @@ import { resolveReadingPrefs } from './fonts.js'
  * view, the saved marker. It is therefore the one token that must never be a shade of
  * `q-text` — an active tab painted in the text colour is not readable as active at all.
  *
- * That is exactly what sepia used to do: its accent was #8f5a2f, a brown sitting between
- * q-text (#452f20) and q-text-muted (#826a58), so the selected tab looked like plain
- * label text while the light theme's blue obviously did not. Sepia now carries the same
- * brand blue as the light theme — sepia tints the *paper*, not the primary — so the
- * active selection reads identically in every theme. Dark and slate lighten that same
- * blue purely for contrast against their backgrounds.
+ * Sepia once had a brown accent sitting between q-text and q-text-muted, and its selected
+ * tab looked like plain label text. So sepia carries the light theme's accent — it tints
+ * the *paper*, not the primary. Dark and slate use a light tint of the same hue purely for
+ * contrast, which is why text ON the accent is a token of its own, `q-on-accent`.
+ *
+ * `q-surface` is the quiet fill (grouped lists, chips, search field), `q-surface-elevated`
+ * what floats above the page (sheets, bars, the active half of a switch).
  *
  * `q-accent-rgb` is the accent's channels for --f7-theme-color-rgb, which Framework7 uses
  * wherever it needs the theme colour at partial alpha (ripples, highlights). It used to be
- * a hardcoded blue in app.css and stayed blue in every theme.
+ * a hardcoded colour in app.css and stayed the same in every theme.
  */
 const THEME_PALETTES = {
   light: {
-    'q-accent': '#1d3d8f',
-    'q-accent-rgb': '29, 61, 143',
-    'q-text': '#172033',
-    'q-text-muted': '#617089',
+    'q-accent': '#0e6b63',
+    'q-accent-rgb': '14, 107, 99',
+    'q-on-accent': '#ffffff',
+    'q-text': '#101113',
+    'q-text-muted': '#63656b',
     'q-bg': '#ffffff',
-    'q-surface': '#ffffff',
+    'q-surface': '#f1f1f3',
     'q-surface-elevated': '#ffffff',
-    'q-border': '#dde3ec',
+    'q-border': '#e6e6e9',
     'q-bar-bg': '#ffffff',
-    'q-bar-border': 'rgba(137, 154, 179, 0.22)',
-    'q-input-bg': '#ffffff',
+    'q-bar-border': '#e6e6e9',
+    'q-input-bg': '#f1f1f3',
     'q-shadow': '0 18px 40px rgba(23, 32, 51, 0.05)',
     'q-danger': '#b42318',
     'q-warning': '#d97706',
@@ -43,17 +45,18 @@ const THEME_PALETTES = {
     'color-scheme': 'light',
   },
   dark: {
-    'q-accent': '#7ea2ff',
-    'q-accent-rgb': '126, 162, 255',
-    'q-text': '#f5f7fb',
-    'q-text-muted': '#8f98a8',
+    'q-accent': '#5ccbbb',
+    'q-accent-rgb': '92, 203, 187',
+    'q-on-accent': '#101413',
+    'q-text': '#f3f3f5',
+    'q-text-muted': '#9b9da4',
     'q-bg': '#000000',
-    'q-surface': '#050505',
-    'q-surface-elevated': '#0a0a0a',
-    'q-border': '#171717',
+    'q-surface': '#17181a',
+    'q-surface-elevated': '#17181a',
+    'q-border': '#232428',
     'q-bar-bg': '#000000',
-    'q-bar-border': 'rgba(255, 255, 255, 0.08)',
-    'q-input-bg': '#0a0a0a',
+    'q-bar-border': '#232428',
+    'q-input-bg': '#17181a',
     'q-shadow': '0 16px 36px rgba(0, 0, 0, 0.58)',
     'q-danger': '#ff8f7a',
     'q-warning': '#f5a524',
@@ -61,17 +64,18 @@ const THEME_PALETTES = {
     'color-scheme': 'dark',
   },
   sepia: {
-    'q-accent': '#1d3d8f',
-    'q-accent-rgb': '29, 61, 143',
-    'q-text': '#452f20',
-    'q-text-muted': '#826a58',
-    'q-bg': '#f6efe1',
-    'q-surface': '#eadfc7',
-    'q-surface-elevated': '#fff8ed',
-    'q-border': '#dbc9af',
-    'q-bar-bg': 'rgba(255, 248, 237, 0.9)',
-    'q-bar-border': 'rgba(143, 90, 47, 0.18)',
-    'q-input-bg': 'rgba(255, 252, 245, 0.94)',
+    'q-accent': '#0e6b63',
+    'q-accent-rgb': '14, 107, 99',
+    'q-on-accent': '#ffffff',
+    'q-text': '#3b2b1e',
+    'q-text-muted': '#735c49',
+    'q-bg': '#f8f1e3',
+    'q-surface': '#efe4cf',
+    'q-surface-elevated': '#fffaf0',
+    'q-border': '#e4d6bd',
+    'q-bar-bg': '#f8f1e3',
+    'q-bar-border': '#e4d6bd',
+    'q-input-bg': '#efe4cf',
     'q-shadow': '0 24px 58px rgba(122, 94, 61, 0.12)',
     'q-danger': '#b14a2e',
     'q-warning': '#b45309',
@@ -79,17 +83,18 @@ const THEME_PALETTES = {
     'color-scheme': 'light',
   },
   slate: {
-    'q-accent': '#9cb6ff',
-    'q-accent-rgb': '156, 182, 255',
-    'q-text': '#f7f7f8',
-    'q-text-muted': '#b3b3b8',
-    'q-bg': '#161618',
-    'q-surface': '#232327',
-    'q-surface-elevated': '#1e1f23',
-    'q-border': '#303238',
-    'q-bar-bg': 'rgba(22, 22, 24, 0.9)',
-    'q-bar-border': 'rgba(156, 182, 255, 0.14)',
-    'q-input-bg': 'rgba(30, 31, 35, 0.96)',
+    'q-accent': '#5ccbbb',
+    'q-accent-rgb': '92, 203, 187',
+    'q-on-accent': '#101413',
+    'q-text': '#f1f1f3',
+    'q-text-muted': '#a9abb2',
+    'q-bg': '#1b1c1f',
+    'q-surface': '#2a2c30',
+    'q-surface-elevated': '#2a2c30',
+    'q-border': '#33353a',
+    'q-bar-bg': '#1b1c1f',
+    'q-bar-border': '#33353a',
+    'q-input-bg': '#2a2c30',
     'q-shadow': '0 24px 60px rgba(0, 0, 0, 0.36)',
     'q-danger': '#ff9b7c',
     'q-warning': '#f0b357',

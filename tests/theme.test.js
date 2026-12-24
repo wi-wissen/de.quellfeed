@@ -8,13 +8,6 @@ const APP_CSS = readFileSync(join(process.cwd(), 'src', 'css', 'app.css'), 'utf8
 /** The `:root { … }` block at the top of app.css — the pre-theme.js defaults. */
 const ROOT_BLOCK = APP_CSS.slice(APP_CSS.indexOf(':root'), APP_CSS.indexOf('}', APP_CSS.indexOf(':root')))
 
-/**
- * Tokens that live in `:root` but deliberately are NOT per-theme, because they are derived
- * from one that is (or are sizes, not colours). Anything else in `:root` must exist in every
- * palette — otherwise switching the theme leaves the previous theme's value behind.
- */
-const DERIVED_ROOT_TOKENS = ['--q-saved-bar', '--q-navbar-title-size', '--q-toolbar-label-size']
-
 function hexToRgb(hex) {
   const value = hex.replace('#', '')
   return [0, 2, 4].map(i => parseInt(value.slice(i, i + 2), 16))
@@ -66,7 +59,7 @@ describe('theme palettes', () => {
       .filter(key => key.startsWith('q-'))
       .map(key => `--${key}`)
 
-    expect(rootTokens).toEqual([...paletteTokens, ...DERIVED_ROOT_TOKENS].sort())
+    expect(rootTokens).toEqual(paletteTokens.sort())
   })
 })
 

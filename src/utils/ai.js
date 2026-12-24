@@ -597,9 +597,12 @@ export async function summarizeArticle(article, settings, options = {}) {
 
   const language = options.language === 'de' ? 'de' : 'en'
 
-  return chatCompletion(buildSummaryMessages(title, text, language), settings, {
+  // With `onText` the summary streams: the callback receives the full text so far.
+  const complete = options.onText ? chatCompletionStream : chatCompletion
+  return complete(buildSummaryMessages(title, text, language), settings, {
     signal: options.signal,
     maxTokens: options.maxTokens ?? DEFAULT_SUMMARY_MAX_TOKENS,
+    ...(options.onText && { onText: options.onText }),
   })
 }
 

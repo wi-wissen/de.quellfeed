@@ -1,6 +1,7 @@
 <template>
   <f7-page
     name="article"
+    class="reading-page"
     :ptr="!isOffline"
     hide-navbar-on-scroll
     @page:beforein="onPageIn"
@@ -9,47 +10,22 @@
   >
     <f7-navbar>
       <f7-nav-left>
-        <f7-link back class="nav-icon-link">
-          <AppIcon name="arrow-back-outline" :label="$t('common.back')" />
-        </f7-link>
+        <BackLink />
       </f7-nav-left>
-      <!-- displayedTitle, not article.title: a translated article announces itself
-           in the navbar too. -->
-      <f7-nav-title>{{ article ? displayedTitle : '' }}</f7-nav-title>
-      <!-- Read aloud · translate · archive · share · more — the everyday actions stay
-           in reach. Everything rarer (save/unsave, copy, reload, mark unread, open in
-           browser) lives in the overflow menu. -->
+      <!-- What belongs to the page sits up here, what you do with the article sits at the
+           bottom, in reach of the thumb. -->
       <f7-nav-right>
-        <f7-link v-if="article && speechAvailable" class="nav-icon-link" @click="toggleSpeechPlayer">
-          <AppIcon
-            name="volume-high-outline"
-            :class="speechActive && 'color-accent'"
-            :label="speechActive ? $t('article.player.stop') : $t('article.speak')"
-          />
-        </f7-link>
-        <!-- Prominent only when the article does not (verifiably) speak the app
-             language — a German article in a German UI keeps the slot free and the
-             action moves into the More menu. -->
-        <f7-link v-if="article && translateInToolbar" class="nav-icon-link" @click="toggleTranslation">
-          <f7-preloader v-if="translating" size="20"></f7-preloader>
-          <AppIcon
-            v-else
-            name="language-outline"
-            :class="showTranslation && 'color-accent'"
-            :label="$t('article.translate')"
-          />
-        </f7-link>
-        <!-- The lifecycle button: save -> archive -> restore, one verb per stage
-             (src/utils/articleLifecycle.js). An unsaved article offers SAVE here —
-             showing "archive" before the reader ever kept the article was a bug. -->
-        <f7-link v-if="article" class="nav-icon-link" @click="onPrimaryAction">
-          <AppIcon :name="primaryActionIcon" :label="primaryActionLabel" />
+        <f7-link v-if="article" class="nav-icon-link" @click="displayOpened = true">
+          <AppIcon name="text-outline" :label="$t('settings.appearance')" />
         </f7-link>
         <f7-link v-if="article" class="nav-icon-link" @click="shareArticle">
-          <AppIcon name="share-outline" :label="$t('article.share')" />
+          <AppIcon :name="material ? 'share-social-outline' : 'share-outline'" :label="$t('article.share')" />
         </f7-link>
         <f7-link v-if="article" class="nav-icon-link" @click="openMoreMenu">
-          <AppIcon name="ellipsis-horizontal-outline" :label="$t('article.more')" />
+          <AppIcon
+            :name="material ? 'ellipsis-vertical-outline' : 'ellipsis-horizontal-outline'"
+            :label="$t('article.more')"
+          />
         </f7-link>
       </f7-nav-right>
     </f7-navbar>
@@ -71,30 +47,40 @@
     </div>
 
     <template v-else-if="iframeDoc">
-      <!-- Above the article, because a TL;DR is what you read to decide whether to
-           read at all. Collapsed until asked for — nobody's key gets spent by accident. -->
-      <div v-if="aiReady" class="summary-card">
-        <div v-if="summary" class="summary-card__body">
-          <div class="summary-card__label">
+      <header class="reading-header" :style="readingHeaderStyle">
+        <p class="reading-header__meta">
+          {{ $store.getSourceLabel(article)
+          }}<template v-if="minutes"> · {{ $t('article.minutes', { n: minutes }) }}</template>
+        </p>
+        <h1 v-if="showsTitle" class="reading-header__title">
+          {{ displayedTitle }}
+        </h1>
+
+        <!-- Before the article, because a TL;DR is what you read to decide whether to
+             read at all. Empty until asked for — nobody's key gets spent by accident. -->
+        <template v-if="aiReady">
+          <section
+            v-if="summary || summarizing"
+            class="summary-card"
+            aria-live="polite"
+            :aria-busy="summarizing"
+          >
+            <p class="summary-card__label">
+              <f7-preloader v-if="summarizing" size="16"></f7-preloader>
+              <AppIcon v-else name="sparkles-outline" size="inline" />
+              {{ $t(summarizing ? 'article.summarizing' : 'article.summary') }}
+            </p>
+            <!-- The reader's chosen article typeface — the TL;DR is article, not UI. -->
+            <p v-if="summary" class="summary-card__text" :style="summaryTextStyle">{{ summary }}</p>
+          </section>
+          <button v-else type="button" class="summary-action" @click="summarize">
             <AppIcon name="sparkles-outline" size="inline" />
-            {{ $t('article.summary') }}
-          </div>
-          <!-- The reader's chosen article typeface — the TL;DR is article, not UI. -->
-          <p class="summary-card__text" :style="summaryTextStyle">{{ summary }}</p>
-        </div>
+            {{ $t('article.summarize') }}
+          </button>
+        </template>
+      </header>
 
-        <f7-button v-else-if="!summarizing" class="summary-card__action" @click="summarize">
-          <AppIcon name="sparkles-outline" size="inline" />
-          {{ $t('article.summarize') }}
-        </f7-button>
-
-        <div v-else class="summary-card__body summary-card__body--loading">
-          <f7-preloader size="20"></f7-preloader>
-          <span>{{ $t('article.summarizing') }}</span>
-        </div>
-      </div>
-
-      <div v-if="translationNote" class="summary-card summary-card--note">
+      <div v-if="translationNote" class="reading-note">
         {{ translationNote }}
       </div>
 
@@ -107,44 +93,90 @@
       ></iframe>
     </template>
 
-    <!-- A player, not a navbar icon: play/pause, stop, paragraph back/forward and
-         where we are. f7-page hoists a toolbar out of the page content by itself, so
-         the article keeps scrolling free underneath it. -->
-    <f7-toolbar v-if="speechActive" bottom class="speech-player">
-      <f7-link class="speech-player__button" :class="speechIndex <= 0 && 'disabled'" @click="speechPrevious">
-        <AppIcon name="play-skip-back" :label="$t('article.player.previous')" />
-      </f7-link>
+    <template #fixed>
+      <!-- A player, not a status line: play/pause, stop, paragraph back/forward and where
+           we are. It takes the place of the action bar while something is being read. -->
+      <div
+        v-if="speechActive"
+        class="reading-bar speech-player"
+        role="group"
+        :aria-label="$t('article.speak')"
+      >
+        <div class="reading-bar__pane speech-player__pane">
+          <button
+            type="button"
+            class="reading-bar__button"
+            :disabled="speechIndex <= 0"
+            @click="speechPrevious"
+          >
+            <AppIcon name="play-skip-back" :label="$t('article.player.previous')" />
+          </button>
+          <button type="button" class="reading-bar__button speech-player__main" @click="togglePlayback">
+            <AppIcon
+              :name="speaking ? 'pause' : 'play'"
+              :label="
+                speaking
+                  ? $t('article.player.pause')
+                  : speechPaused
+                    ? $t('article.player.resume')
+                    : $t('article.player.play')
+              "
+            />
+          </button>
+          <button type="button" class="reading-bar__button" @click="speechNext">
+            <AppIcon name="play-skip-forward" :label="$t('article.player.next')" />
+          </button>
 
-      <f7-link class="speech-player__button speech-player__button--main" @click="togglePlayback">
-        <AppIcon
-          :name="speaking ? 'pause' : 'play'"
-          :label="
-            speaking
-              ? $t('article.player.pause')
-              : speechPaused
-                ? $t('article.player.resume')
-                : $t('article.player.play')
-          "
-        />
-      </f7-link>
+          <div class="speech-player__status">
+            <span class="speech-player__position">
+              {{ $t('article.player.position', { index: speechIndex + 1, total: speechTotal }) }}
+            </span>
+            <span class="speech-player__track">
+              <span class="speech-player__fill" :style="{ width: speechPercent }"></span>
+            </span>
+          </div>
 
-      <f7-link class="speech-player__button" @click="speechNext">
-        <AppIcon name="play-skip-forward" :label="$t('article.player.next')" />
-      </f7-link>
-
-      <div class="speech-player__status">
-        <span class="speech-player__position">
-          {{ $t('article.player.position', { index: speechIndex + 1, total: speechTotal }) }}
-        </span>
-        <span class="speech-player__track">
-          <span class="speech-player__fill" :style="{ width: speechPercent }"></span>
-        </span>
+          <button type="button" class="reading-bar__button" @click="closeSpeech">
+            <AppIcon name="close-outline" :label="$t('article.player.stop')" />
+          </button>
+        </div>
       </div>
 
-      <f7-link class="speech-player__button" @click="closeSpeech">
-        <AppIcon name="stop" :label="$t('article.player.stop')" />
-      </f7-link>
-    </f7-toolbar>
+      <div v-else-if="iframeDoc && !loading && !error" class="reading-bar">
+        <div v-if="speechAvailable || translateInToolbar" class="reading-bar__pane">
+          <button v-if="speechAvailable" type="button" class="reading-bar__button" @click="openSpeech">
+            <AppIcon name="volume-high-outline" :label="$t('article.speak')" />
+          </button>
+          <!-- Prominent only when the article does not (verifiably) speak the app
+               language — a German article in a German UI keeps the slot free and the
+               action moves into the More menu. -->
+          <button
+            v-if="translateInToolbar"
+            type="button"
+            class="reading-bar__button"
+            :aria-pressed="showTranslation"
+            @click="toggleTranslation"
+          >
+            <f7-preloader v-if="translating" size="20"></f7-preloader>
+            <AppIcon
+              v-else
+              name="language-outline"
+              :class="showTranslation && 'color-accent'"
+              :label="$t(showTranslation ? 'article.showOriginal' : 'article.translate')"
+            />
+          </button>
+        </div>
+        <!-- The lifecycle button: save -> archive -> restore, one verb per stage
+             (src/utils/articleLifecycle.js). An unsaved article offers SAVE here —
+             showing "archive" before the reader ever kept the article was a bug. -->
+        <button type="button" class="reading-bar__primary" @click="onPrimaryAction">
+          <AppIcon :name="primaryActionIcon" />
+          {{ primaryActionLabel }}
+        </button>
+      </div>
+
+      <ReadingDisplaySheet v-model:opened="displayOpened" />
+    </template>
   </f7-page>
 </template>
 
@@ -169,6 +201,10 @@ import { splitHtmlBlocks, planTranslationChunks } from '../utils/htmlBlocks.js'
 import { resolveFontStack, injectReadingFonts } from '../utils/fonts.js'
 import { sanitizeArticleHtml } from '../utils/sanitize.js'
 import { primaryLifecycleAction } from '../utils/articleLifecycle.js'
+import { toggleArchiveWithUndo } from '../utils/archiveUndo.js'
+import { readingMinutes } from '../utils/readingTime.js'
+import { isMaterial } from '../utils/platform.js'
+import ReadingDisplaySheet from '../components/ReadingDisplaySheet.vue'
 
 function htmlToText(html) {
   const doc = new DOMParser().parseFromString(`<body>${html || ''}</body>`, 'text/html')
@@ -205,11 +241,21 @@ const SPEECH_CSS = `
   body.q-speech-on [data-q-speech] { cursor: pointer; }
   .q-speech-current {
     background: rgba(128, 128, 128, 0.18);
-    background: color-mix(in srgb, var(--q-accent, #1d3d8f) 15%, transparent);
+    background: color-mix(in srgb, var(--q-accent, #0e6b63) 15%, transparent);
     box-shadow: 0 0 0 0.3em rgba(128, 128, 128, 0.18);
-    box-shadow: 0 0 0 0.3em color-mix(in srgb, var(--q-accent, #1d3d8f) 15%, transparent);
+    box-shadow: 0 0 0 0.3em color-mix(in srgb, var(--q-accent, #0e6b63) 15%, transparent);
   }
 `
+
+/** Does the article's own markup already open with this headline? */
+function containsHeadline(html, title) {
+  const wanted = htmlToText(title).toLowerCase()
+  if (!wanted || !html) return false
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html')
+  return Array.from(doc.querySelectorAll('h1, h2')).some(
+    el => el.textContent.replace(/\s+/g, ' ').trim().toLowerCase() === wanted,
+  )
+}
 
 /** Where the highlighted paragraph should come to rest, in px from the top. */
 const SCROLL_ANCHOR = 120
@@ -246,6 +292,8 @@ function buildArticleDebugMeta(article) {
 export default {
   name: 'ReadingView',
 
+  components: { ReadingDisplaySheet },
+
   props: {
     articleId: {
       type: String,
@@ -257,6 +305,8 @@ export default {
 
   data() {
     return {
+      material: isMaterial(),
+      displayOpened: false,
       loading: true,
       loadingState: 'network',
       error: false,
@@ -350,6 +400,31 @@ export default {
     },
     readingPrefs() {
       return this.$store.readingPrefs
+    },
+    readingFontStack() {
+      return resolveFontStack(this.readingPrefs.font)
+    },
+    // Font and size of the iframe's body, because its column is measured in `ch` of that
+    // font: only then do headline and text share one left edge on a wide screen.
+    readingHeaderStyle() {
+      return {
+        fontFamily: this.readingFontStack,
+        fontSize: `${this.readingPrefs.fontSizeEm}em`,
+        maxWidth: this.readingPrefs.widthValue,
+      }
+    },
+    minutes() {
+      return readingMinutes(this.articleHtml)
+    },
+    /**
+     * The headline stands above the summary, in the app document — not in the iframe.
+     * Unless the article brings its own: some sites keep it in the extracted text, a
+     * domain config can say so, and the feed fallback card has one by design.
+     */
+    showsTitle() {
+      if (this.articleConfig?.presentation?.showArticleTitle === false) return false
+      if (this.articleHtml?.includes(FEED_FALLBACK_MARKER_CLASS)) return false
+      return !containsHeadline(this.articleHtml, this.article?.title)
     },
     // The summary card lives in the app document (outside the iframe), so the
     // reading font has to be applied — and its @font-face injected — here.
@@ -463,12 +538,9 @@ export default {
       this.closeSpeech()
 
       const html = this.displayedHtml
-      const usesFeedFallback = html?.includes(FEED_FALLBACK_MARKER_CLASS)
 
       this.iframeDoc = buildIframeDoc(html, this.article?.image, this.themeChoice, {
-        title: this.displayedTitle,
         showFeedImage: this.articleConfig?.presentation?.showFeedImage,
-        showArticleTitle: usesFeedFallback ? false : this.articleConfig?.presentation?.showArticleTitle,
         reading: {
           font: this.readingPrefs.font,
           fontSize: this.readingPrefs.fontSize,
@@ -697,7 +769,7 @@ export default {
         return
       }
 
-      await this.$store.archiveArticle(articleId)
+      await toggleArchiveWithUndo(this.$store, this.$t.bind(this), this.article)
       if (this.articleHtml && !this.article.cachedHtml) {
         await this.$store.cacheHtml(articleId, this.articleHtml)
       }
@@ -752,14 +824,6 @@ export default {
     // The units come from the *live* iframe DOM, not from a re-parse of the HTML:
     // only then does every spoken paragraph know its node, which is what the
     // highlight, the auto-scroll and "tap a paragraph" all hang off.
-
-    toggleSpeechPlayer() {
-      if (this.speechActive) {
-        this.closeSpeech()
-        return
-      }
-      this.openSpeech()
-    },
 
     async openSpeech() {
       // The blocks first, the bar second: the player opens knowing how many
@@ -855,12 +919,9 @@ export default {
 
       const blocks = collectSpeechBlocks(doc.body, { skipCaptions: true })
 
-      // The title is only a block when the iframe actually renders it (the domain
-      // config may suppress it) — but it should always be read.
+      // The headline stands outside the iframe — but it should always be read.
       const title = String(this.displayedTitle || '').trim()
-      if (title && !doc.querySelector('.article-title')) {
-        blocks.unshift({ element: null, text: title })
-      }
+      if (title && this.showsTitle) blocks.unshift({ element: null, text: title })
 
       blocks.forEach((block, index) => block.element?.setAttribute('data-q-speech', String(index)))
 
@@ -973,10 +1034,17 @@ export default {
           { title: this.article.title, text: htmlToText(this.articleHtml) },
           this.$store.settings.ai,
           // The app language — the summary is FOR the reader, whatever the article speaks.
-          { language: this.uiLanguage },
+          {
+            language: this.uiLanguage,
+            onText: text => {
+              this.summary = text
+            },
+          },
         )
         await this.$store.setSummary(this.article.id, this.summary)
       } catch (err) {
+        // Half a summary is not a summary, and it was never stored.
+        this.summary = null
         this.showAiError(err)
       } finally {
         this.summarizing = false
@@ -1049,7 +1117,6 @@ export default {
             targetLanguage: target,
           })
           this.translatedTitle = job.title || null
-          this.applyTranslatedTitleDom()
         }
 
         await translateArticleBlocks(job.blocks, this.$store.settings.ai, {
@@ -1136,11 +1203,6 @@ export default {
       this.measureIframe()
     },
 
-    applyTranslatedTitleDom() {
-      const el = this.iframeEl?.contentDocument?.querySelector('.article-title')
-      if (el && this.translatedTitle) el.textContent = this.translatedTitle
-    },
-
     /**
      * Progress in PARAGRAPHS, because that is what the reader watches changing —
      * "1/2" for two six-thousand-character chunks reads like a stall. Streamed
@@ -1202,7 +1264,6 @@ export default {
           (this.translating || this.translationJob.done.length > 0)
         ) {
           this.applyTranslationDom()
-          this.applyTranslatedTitleDom()
         }
       } catch {}
     },

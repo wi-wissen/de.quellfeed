@@ -1,6 +1,5 @@
 import FeedPage from './pages/FeedPage.vue'
 import SavedPage from './pages/SavedPage.vue'
-import ArchivePage from './pages/ArchivePage.vue'
 import ReadingView from './pages/ReadingView.vue'
 import AddFeedPage from './pages/AddFeedPage.vue'
 import AddLinkPage from './pages/AddLinkPage.vue'
@@ -20,7 +19,6 @@ import AdvancedSettings from './pages/settings/AdvancedSettings.vue'
 export default [
   { path: '/', component: FeedPage },
   { path: '/saved/', component: SavedPage },
-  { path: '/archive/', component: ArchivePage },
   { path: '/article/', component: ReadingView },
   { path: '/add-feed/', component: AddFeedPage },
   { path: '/add-link/', component: AddLinkPage },

@@ -65,27 +65,45 @@
         @keydown.space.prevent="onTap"
       >
         <div class="article-card__text">
-          <div class="article-card__meta">
-            <AppIcon v-if="isLink" name="link-outline" size="inline" class="article-card__link-icon" />
-            {{ sourceLabel }}&thinsp;·&thinsp;{{ timeAgo
-            }}<template v-if="quelled"
-              >&thinsp;·&thinsp;<span class="article-card__quelled-tag">{{
-                $t('article.quelled')
-              }}</span></template
+          <div class="article-card__source">
+            <AppIcon v-if="isLink" name="link-outline" size="inline" />
+            <span
+              v-else
+              class="article-card__initial"
+              :style="{ background: sourceColor }"
+              aria-hidden="true"
+              >{{ sourceInitial }}</span
             >
+            <span class="article-card__source-name">{{ sourceLabel }}</span>
           </div>
           <p :class="['article-card__title', !article.isRead && 'unread']">
             {{ article.title }}
           </p>
-          <p class="article-card__excerpt">{{ article.description }}</p>
+          <div class="article-card__meta">
+            {{ timeAgo }}<template v-if="minutes"> · {{ $t('article.minutes', { n: minutes }) }}</template
+            ><template v-if="quelled">
+              · <span class="article-card__quelled-tag">{{ $t('article.quelled') }}</span></template
+            >
+          </div>
         </div>
 
-        <div
-          v-if="thumbUrl"
-          :class="['article-card__thumb', isIconThumb && 'article-card__thumb--favicon']"
-          :style="thumbStyle"
-        >
-          <img :src="thumbUrl" :alt="article.title" @error="onImgError" />
+        <div class="article-card__side">
+          <div v-if="article.image && !imageFailed" class="article-card__thumb">
+            <img :src="article.image" alt="" loading="lazy" @error="imageFailed = true" />
+          </div>
+          <!-- The swipe's verb, as a button: nobody has to discover the gesture. A link
+               in the feed context cannot happen, so this never deletes anything. -->
+          <button
+            type="button"
+            class="article-card__action"
+            :aria-label="quickAction.label"
+            :aria-pressed="quickAction.pressed"
+            @click.stop="quickAction.run"
+            @keydown.enter.stop
+            @keydown.space.stop
+          >
+            <AppIcon :name="quickAction.icon" />
+          </button>
         </div>
       </div>
     </template>
@@ -98,6 +116,11 @@ import { relativeTime } from '../utils/time.js'
 import { getFaviconFallbackUrl, getFaviconUrl } from '../utils/favicon.js'
 import { shareArticle } from '../utils/share.js'
 import { bindLongPress } from '../utils/addMenu.js'
+import { toggleArchiveWithUndo } from '../utils/archiveUndo.js'
+import { readingMinutes } from '../utils/readingTime.js'
+
+// Every one of them carries white text at 4.5:1 or better.
+const SOURCE_COLORS = ['#3f6f6c', '#b3261e', '#33588a', '#8a4b1c', '#7a3b4e', '#5b4b9a', '#4d6b2f']
 
 export default {
   name: 'ArticleCard',
@@ -133,8 +156,8 @@ export default {
     return {
       // 0 = the article image or the site's own favicon, 1 = the DuckDuckGo fallback,
       // 2 = give up and show no thumbnail at all.
-      thumbAttempt: 0,
-      thumbSize: 72,
+      imageFailed: false,
+      iconAttempt: 0,
     }
   },
 
@@ -149,24 +172,37 @@ export default {
       return this.article.isSaved ? 'bookmark' : 'bookmark-outline'
     },
     // Tried in order, each one only after the one before it failed to load.
-    thumbCandidates() {
-      return [
-        this.article.image,
-        getFaviconUrl(this.article.url),
-        getFaviconFallbackUrl(this.article.url),
-      ].filter(Boolean)
+    iconUrl() {
+      const candidates = [getFaviconUrl(this.article.url), getFaviconFallbackUrl(this.article.url)]
+      return candidates.filter(Boolean)[this.iconAttempt] || null
     },
-    thumbUrl() {
-      return this.thumbCandidates[this.thumbAttempt] || null
+    sourceInitial() {
+      return Array.from(this.sourceLabel.trim())[0]?.toUpperCase() || '?'
     },
-    // Anything but the article's own image is an icon, and gets the icon's padded frame.
-    isIconThumb() {
-      return this.thumbUrl !== this.article.image
+    // Derived from the name, so a source keeps its colour everywhere and forever.
+    sourceColor() {
+      let hash = 0
+      for (const char of this.sourceLabel) hash = (hash * 31 + char.codePointAt(0)) % 9973
+      return SOURCE_COLORS[hash % SOURCE_COLORS.length]
     },
-    thumbStyle() {
+    // Known only for articles whose text is on the device.
+    minutes() {
+      return readingMinutes(this.article.cachedHtml)
+    },
+    quickAction() {
+      if (this.context === 'feed') {
+        return {
+          icon: this.article.isSaved ? 'bookmark' : 'bookmark-outline',
+          label: this.$t(this.article.isSaved ? 'article.unsave' : 'article.save'),
+          pressed: this.article.isSaved,
+          run: this.onToggleSave,
+        }
+      }
+      const archived = this.context === 'archive'
       return {
-        width: `${this.thumbSize}px`,
-        height: `${this.thumbSize}px`,
+        icon: archived ? 'arrow-undo-outline' : 'archive-outline',
+        label: this.$t(archived ? 'article.unarchive' : 'article.archive'),
+        run: this.onToggleArchive,
       }
     },
     timeAgo() {
@@ -208,16 +244,11 @@ export default {
     // not require changes to (the Feed tab), and archiving means the same thing wherever
     // the card is shown — there is nothing page-specific for a parent to decide.
     async onToggleArchive() {
-      if (this.article.isArchived) await this.$store.unarchiveArticle(this.article.id)
-      else await this.$store.archiveArticle(this.article.id)
+      await toggleArchiveWithUndo(this.$store, this.$t.bind(this), this.article)
     },
     async onShare() {
       await shareArticle(this.article, this.$t.bind(this))
     },
-    onImgError() {
-      this.thumbAttempt += 1
-    },
-
     /**
      * Every quick action of the card, in one menu — for everyone who has no idea that a
      * card can be swiped at all. Swiping stays the fast path; this is the discoverable one.

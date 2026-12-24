@@ -1,30 +1,34 @@
 <template>
   <f7-app v-bind="f7params">
     <f7-views tabs class="safe-areas">
-      <f7-toolbar tabbar bottom>
-        <f7-link tab-link="#view-feed" tab-link-active>
-          <AppIcon name="newspaper-outline" />
-          <span class="tabbar-label">{{ $t('nav.feed') }}</span>
-        </f7-link>
-        <f7-link tab-link="#view-saved" class="tab-link-stacked">
-          <span class="tab-icon-stack" aria-hidden="true">
-            <AppIcon name="bookmark-outline" class="tab-icon tab-icon--outline" />
-            <AppIcon name="bookmark" class="tab-icon tab-icon--filled" />
-          </span>
-          <span class="tabbar-label">{{ $t('nav.saved') }}</span>
-        </f7-link>
-        <f7-link tab-link="#view-archive" class="tab-link-stacked">
-          <span class="tab-icon-stack" aria-hidden="true">
-            <AppIcon name="archive-outline" class="tab-icon tab-icon--outline" />
-            <AppIcon name="archive" class="tab-icon tab-icon--filled" />
-          </span>
-          <span class="tabbar-label">{{ $t('nav.archive') }}</span>
-        </f7-link>
+      <f7-toolbar tabbar icons bottom>
+        <f7-toolbar-pane>
+          <f7-link
+            v-for="tab in tabs"
+            :key="tab.id"
+            :tab-link="`#${tab.id}`"
+            :tab-link-active="tab.id === 'view-saved'"
+            class="tab-link-stacked"
+          >
+            <span class="tab-icon-stack" aria-hidden="true">
+              <AppIcon :name="`${tab.icon}-outline`" class="tab-icon tab-icon--outline" />
+              <AppIcon :name="tab.icon" class="tab-icon tab-icon--filled" />
+            </span>
+            <span class="tabbar-label">{{ $t(tab.label) }}</span>
+          </f7-link>
+        </f7-toolbar-pane>
+        <!-- iOS keeps search in a round button of its own beside the tabs. Material has
+             the field on top of the list instead; app.css hides this one there. -->
+        <f7-toolbar-pane class="search-pane">
+          <f7-link @click="toggleSearch">
+            <AppIcon name="search-outline" :label="$t('list.search')" />
+          </f7-link>
+        </f7-toolbar-pane>
       </f7-toolbar>
 
-      <f7-view id="view-feed" tab main tab-active url="/"></f7-view>
-      <f7-view id="view-saved" tab url="/saved/"></f7-view>
-      <f7-view id="view-archive" tab url="/archive/"></f7-view>
+      <f7-view id="view-saved" tab main tab-active url="/saved/"></f7-view>
+      <f7-view id="view-feed" tab url="/"></f7-view>
+      <f7-view id="view-settings" tab url="/settings/"></f7-view>
     </f7-views>
   </f7-app>
 </template>
@@ -37,18 +41,25 @@ import routes from './routes.js'
 import { consumePendingShares, listenForSharedLinks } from './utils/shareTarget.js'
 import { parseSetupLink, describeSetupConfig } from './utils/setupLink.js'
 import { storageGet, storageSet } from './utils/storage.js'
+import { listSearch } from './utils/listSearch.js'
 
 // Which tab was open when the app was last used — per device, hence plain storage and
 // not a synced setting: the tablet on the sofa and the phone on the train are in
 // different places of the same library.
 const LAST_TAB_KEY = 'quell:lastTab'
-const TAB_IDS = ['view-feed', 'view-saved', 'view-archive']
+// Settings is a tab too, but nobody wants the app to open there.
+const TAB_IDS = ['view-saved', 'view-feed']
 
 export default {
   name: 'App',
 
   data() {
     return {
+      tabs: [
+        { id: 'view-saved', icon: 'bookmark', label: 'nav.saved' },
+        { id: 'view-feed', icon: 'newspaper', label: 'nav.feed' },
+        { id: 'view-settings', icon: 'options', label: 'nav.settings' },
+      ],
       f7params: {
         name: 'Quell Feed',
         theme: 'auto',
@@ -115,18 +126,28 @@ export default {
   },
 
   methods: {
+    /** Opens the search field of the list on screen; from the settings, of the reading list. */
+    toggleSearch() {
+      if (document.querySelector('#view-settings.tab-active')) {
+        f7.tab.show('#view-saved')
+        listSearch.open = true
+        return
+      }
+      listSearch.open = !listSearch.open
+    },
+
     /**
      * Reopens the tab the user last had open — the feed for feed people, the reading
      * list for reading-list people. Order matters twice here: f7 must be ready before
      * a tab can be shown, and the remember-listener attaches only AFTER the restore,
-     * because the initial show of the default feed tab would otherwise overwrite the
+     * because the initial show of the default tab would otherwise overwrite the
      * very value being restored.
      */
     async restoreLastTab() {
       const lastTab = await storageGet(LAST_TAB_KEY)
       await new Promise(resolve => f7ready(resolve))
 
-      if (TAB_IDS.includes(lastTab) && lastTab !== 'view-feed') {
+      if (TAB_IDS.includes(lastTab) && lastTab !== 'view-saved') {
         // No animation: this is where the app opens, not a transition the user made.
         f7.tab.show(`#${lastTab}`, false)
       }

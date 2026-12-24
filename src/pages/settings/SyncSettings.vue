@@ -2,9 +2,7 @@
   <f7-page name="settings-sync" @page:beforein="onPageIn" @page:beforeout="onPageOut">
     <f7-navbar>
       <f7-nav-left>
-        <f7-link back class="nav-icon-link">
-          <AppIcon name="arrow-back-outline" :label="$t('common.back')" />
-        </f7-link>
+        <BackLink />
       </f7-nav-left>
       <f7-nav-title>{{ $t('settings.sections.sync.title') }}</f7-nav-title>
     </f7-navbar>

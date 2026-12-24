@@ -5,6 +5,7 @@ import 'framework7/css/bundle'
 
 import App from './App.vue'
 import AppIcon from './components/AppIcon.vue'
+import BackLink from './components/BackLink.vue'
 import SecretInput from './components/SecretInput.vue'
 import { i18n } from './i18n/index.js'
 import { pinia, store } from './store/index.js'
@@ -21,6 +22,7 @@ app.use(pinia)
 // template and method unchanged and is the same store instance Pinia DevTools shows.
 app.config.globalProperties.$store = store
 app.component('AppIcon', AppIcon)
+app.component('BackLink', BackLink)
 app.component('SecretInput', SecretInput)
 
 registerComponents(app)

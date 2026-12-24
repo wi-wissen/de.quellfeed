@@ -15,7 +15,7 @@ const READING_CSS = `
        scales automatically with the chosen font and font size. */
     max-width: var(--q-reading-width, 65ch);
     margin: 0 auto;
-    padding: 1rem 1.25rem;
+    padding: 0.25rem 1.25rem 1rem;
     font-family: var(--q-reading-font, -apple-system, BlinkMacSystemFont, sans-serif);
     line-height: 1.7;
     color: var(--q-text, #1a1a1a);
@@ -36,22 +36,29 @@ const READING_CSS = `
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
-  .article-hero { margin: 0 0 1.5rem; }
+  /* The headline above brings its own distance; a heading must not add a second one. */
+  .article-body > :first-child { margin-top: 0; }
+  /* Edge to edge on a phone; on a wide screen the column has room around it, and the
+     picture gets its corners back. */
+  .article-hero { margin: 0 -1.25rem 1.5rem; }
   .article-hero img {
     width: 100%;
-    border-radius: 14px;
+    border-radius: 0;
     max-height: 320px;
     object-fit: cover;
-    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+  }
+  @media (min-width: 46rem) {
+    .article-hero { margin-inline: 0; }
+    .article-hero img { border-radius: 14px; }
   }
   figcaption { font-size: 0.85em; color: var(--q-text-muted, #6b7280); text-align: center; margin-top: 0.4rem; }
-  blockquote { border-left: 3px solid var(--q-accent, #1d3d8f); margin: 1.2rem 0; padding: 0.4rem 1rem; color: var(--q-text-muted, #6b7280); }
+  blockquote { border-left: 3px solid var(--q-accent, #0e6b63); margin: 1.2rem 0; padding: 0.4rem 1rem; color: var(--q-text-muted, #6b7280); }
   pre, code { font-family: ui-monospace, monospace; background: var(--q-surface, #f3f4f6); border-radius: 4px; }
   pre { padding: 1rem; overflow-x: auto; }
   code { padding: 0.1em 0.3em; }
   table { width: 100%; border-collapse: collapse; }
   th, td { border: 1px solid var(--q-border, #e5e7eb); padding: 0.5rem; }
-  a { color: var(--q-accent, #1d3d8f); }
+  a { color: var(--q-accent, #0e6b63); }
   *[style*="position:fixed"], *[style*="position: fixed"],
   *[style*="position:sticky"], *[style*="position: sticky"] { position: static !important; }
   /* Streaming translation: paragraphs still waiting for their translation are dimmed;

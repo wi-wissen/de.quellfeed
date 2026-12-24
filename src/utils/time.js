@@ -5,5 +5,6 @@ export function relativeTime(isoString, t) {
   if (mins < 60) return t('time.minutesAgo', { n: mins })
   const hours = Math.floor(mins / 60)
   if (hours < 24) return t('time.hoursAgo', { n: hours })
-  return t('time.daysAgo', { n: Math.floor(hours / 24) })
+  const days = Math.floor(hours / 24)
+  return t('time.daysAgo', { n: days }, days)
 }

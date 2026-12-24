@@ -11,46 +11,39 @@ function read(...parts) {
 }
 
 /**
- * The tab layout is three tabs — Feed, Saved (reading list), Archive. The archive used
- * to be a segment inside the Saved tab; these tests pin that it is a tab of its own now
- * and that the segment did not quietly come back.
+ * Three tabs: the reading list first (it is what the app opens on), the feeds, the
+ * settings. The archive is the other half of the reading list — a switch in SavedPage,
+ * covered by savedPage.test.js — and not a tab.
  */
 describe('the tab bar', () => {
   const app = read('App.vue')
 
-  it('has exactly three tab links: feed, saved, archive', () => {
-    const links = [...app.matchAll(/tab-link="#([\w-]+)"/g)].map(m => m[1])
-    expect(links).toEqual(['view-feed', 'view-saved', 'view-archive'])
+  it('has exactly three tabs, the reading list first', () => {
+    const tabs = [...app.matchAll(/\{ id: '([\w-]+)', icon: '[\w-]+', label: '([\w.]+)' \}/g)]
+    expect(tabs.map(m => m[1])).toEqual(['view-saved', 'view-feed', 'view-settings'])
+    expect(tabs.map(m => m[2])).toEqual(['nav.saved', 'nav.feed', 'nav.settings'])
   })
 
-  it('backs every tab link with a view of its own', () => {
+  it('backs every tab with a view of its own, and starts on the reading list', () => {
     for (const [id, url] of [
-      ['view-feed', '/'],
       ['view-saved', '/saved/'],
-      ['view-archive', '/archive/'],
+      ['view-feed', '/'],
+      ['view-settings', '/settings/'],
     ]) {
       expect(app).toMatch(new RegExp(`<f7-view id="${id}"[^>]*url="${url}"`))
     }
+    expect(app).toMatch(/<f7-view id="view-saved" tab main tab-active/)
   })
 
-  it('labels each tab from nav.*, which exists in both languages', () => {
-    for (const key of ['feed', 'saved', 'archive']) {
-      expect(app).toContain(`$t('nav.${key}')`)
+  it('has a label for each tab in both languages', () => {
+    for (const key of ['feed', 'saved', 'settings']) {
       expect(de.nav[key], `de nav.${key}`).toBeTruthy()
       expect(en.nav[key], `en nav.${key}`).toBeTruthy()
     }
   })
 
-  it('routes /archive/ to the ArchivePage', () => {
-    const routes = read('routes.js')
-    expect(routes).toMatch(/\{ path: '\/archive\/', component: ArchivePage \}/)
-  })
-
-  it('left the segmented control behind — the archive is a tab, not a segment', () => {
-    const saved = read('pages', 'SavedPage.vue')
-    expect(saved).not.toContain('f7-segmented')
-    expect(saved).not.toContain('segment')
-    expect(saved).not.toContain('archivedArticles')
+  it('keeps the tab bar visible on the settings index, which is a tab itself', () => {
+    expect(read('pages', 'settings', 'SettingsPage.vue')).not.toContain('hidesTabbar')
   })
 })
 
@@ -69,8 +62,8 @@ describe('the last tab is remembered', () => {
     expect(app.indexOf('await this.restoreLastTab()')).toBeLessThan(app.indexOf('this.hideSplashScreen()'))
   })
 
-  it('only accepts the three known tab ids, reading and writing', () => {
-    expect(app).toContain("const TAB_IDS = ['view-feed', 'view-saved', 'view-archive']")
+  it('only accepts the two reading tabs, reading and writing', () => {
+    expect(app).toContain("const TAB_IDS = ['view-saved', 'view-feed']")
     expect(app).toMatch(/TAB_IDS\.includes\(lastTab\)/)
     expect(app).toMatch(/TAB_IDS\.includes\(tabEl\?\.id\)/)
   })
