@@ -23,7 +23,7 @@ const manifests = {
     background: { scripts: ['background.js'] },
     // In the address bar, on every page: outline or filled, like the bookmark star.
     page_action: {
-      default_icon: icons('unsaved'),
+      default_icon: 'icons/unsaved.svg',
       default_title: '__MSG_save__',
       show_matches: ['http://*/*', 'https://*/*'],
     },

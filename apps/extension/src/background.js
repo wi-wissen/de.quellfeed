@@ -32,16 +32,15 @@ async function draw(tab) {
   if (!isPage(tab.url)) return
   const isSaved = Boolean(await findSaved(tab.url))
   const name = isSaved ? 'saved' : 'unsaved'
-  const icon = {
-    tabId: tab.id,
-    path: { 16: `/icons/${name}-16.png`, 32: `/icons/${name}-32.png`, 64: `/icons/${name}-64.png` },
-  }
   const title = { tabId: tab.id, title: i18n.getMessage(isSaved ? 'remove' : 'save') }
   // Firefox has a place for this in the address bar, next to the star. Chrome has not, there
   // it is the extension's button.
   const button = pageAction || action
+  const path = pageAction
+    ? `/icons/${name}.svg`
+    : { 16: `/icons/${name}-16.png`, 32: `/icons/${name}-32.png`, 64: `/icons/${name}-64.png` }
   // The tab may be gone by now.
-  await Promise.all([button.setIcon(icon), button.setTitle(title)]).catch(() => {})
+  await Promise.all([button.setIcon({ tabId: tab.id, path }), button.setTitle(title)]).catch(() => {})
 }
 
 async function drawAll() {

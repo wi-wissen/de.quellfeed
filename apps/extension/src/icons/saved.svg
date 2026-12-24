@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- For Firefox's address bar: the colours of its own icons there, which it does not hand to
+       extensions. The scheme is that of the browser's theme, not of the page. -->
+  <style>
+    :root { color: rgb(0 0 0 / 0.9); }
+    @media (prefers-color-scheme: dark) { :root { color: rgb(251 251 254 / 0.9); } }
+  </style>
+  <path fill="none" stroke="currentColor" stroke-width="3.4" d="M7.6 13.1A5.2 5.2 0 1 1 12.5 9.6"/>
+  <rect x="9.3" y="11.3" width="5.6" height="3.5" rx=".8" fill="currentColor"/>
+</svg>
