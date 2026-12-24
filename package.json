@@ -1,59 +1,32 @@
 {
-  "name": "de.quellfeed",
-  "version": "0.2.0",
+  "name": "quell-feed",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "npm run dev -w @quell-feed/mobile",
+    "build": "npm run build -w @quell-feed/mobile",
     "test": "vitest",
     "test:run": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
-  },
-  "dependencies": {
-    "@aparajita/capacitor-secure-storage": "^8.0.1",
-    "@capacitor-community/text-to-speech": "^8.0.2",
-    "@capacitor/android": "^8.0.0",
-    "@capacitor/app": "^8.0.0",
-    "@capacitor/clipboard": "^8.0.0",
-    "@capacitor/core": "^8.0.0",
-    "@capacitor/filesystem": "^8.1.5",
-    "@capacitor/ios": "^8.0.0",
-    "@capacitor/preferences": "^8.0.0",
-    "@capacitor/share": "^8.0.0",
-    "@capacitor/splash-screen": "^8.0.0",
-    "@capacitor/toast": "^8.0.0",
-    "@capgo/inappbrowser": "^8.6.14",
-    "@fontsource-variable/cause": "^5.3.0",
-    "@fontsource-variable/inter": "^5.3.0",
-    "@fontsource-variable/literata": "^5.3.0",
-    "@fontsource/opendyslexic": "^5.3.0",
-    "@fontsource/playwrite-de-va": "^5.3.0",
-    "@fontsource/special-elite": "^5.3.0",
-    "@mozilla/readability": "^0.6.0",
-    "dompurify": "^3.4.17",
-    "framework7": "^9.3.0",
-    "framework7-vue": "^9.3.0",
-    "ionicons": "^8.1.0",
-    "pinia": "^3.0.4",
-    "qrcode": "^1.5.4",
-    "vue": "^3.5.45",
-    "vue-i18n": "^11.4.18"
+    "format:check": "prettier --check .",
+    "test:server": "npm run test -w @quell-feed/server",
+    "test:extension": "npm run test -w @quell-feed/extension",
+    "build:extension": "npm run build -w @quell-feed/extension",
+    "build:web": "npm run build:web -w @quell-feed/mobile"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.0.0",
     "@eslint/js": "^10.0.1",
-    "@vitejs/plugin-vue": "^6.0.10",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-vue": "^10.12.0",
     "globals": "^17.14.0",
     "jsdom": "^31.0.0",
+    "playwright": "^1.63.0",
     "prettier": "^3.9.10",
-    "vite": "^8.3.6",
-    "vitest": "^5.1.0",
-    "xcode": "^4.0.0"
+    "vitest": "^5.1.0"
   }
 }

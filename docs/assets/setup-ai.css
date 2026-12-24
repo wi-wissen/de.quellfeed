@@ -1,0 +1,68 @@
+:root { --bg: var(--paper); --bg-soft: var(--surface); --text: var(--ink); --border: var(--line); --warn-bg: #fdf6e7; --warn-border: #ecd9ab; }
+@media (prefers-color-scheme: dark) { :root { --warn-bg: #262013; --warn-border: #4d3f1f; } }
+
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+header { padding: 28px 0; }
+
+h1 { margin: 24px 0 14px; font-size: clamp(36px, 6vw, 56px); }
+.wrap h2 { font-size: 28px; }
+.sub { margin: 0 0 32px; color: var(--muted); max-width: 58ch; }
+
+.grid { display: grid; grid-template-columns: 1fr 300px; gap: 28px; align-items: start; padding-bottom: 64px; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 22px; padding: 26px;
+}
+
+label { display: block; font-size: 14px; font-weight: 600; margin: 18px 0 6px; }
+label:first-child { margin-top: 0; }
+select, input {
+  width: 100%; padding: 11px 12px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg); color: var(--text);
+  font: inherit; font-size: 16px;
+}
+select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.field-hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+
+/* The reveal eye inside the key field — same corner as in the app's SecretInput. */
+.key-wrap { position: relative; }
+.key-wrap input { padding-right: 44px; }
+.key-toggle {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; margin: 0; padding: 8px;
+  display: inline-flex; align-items: center; color: var(--muted); cursor: pointer;
+}
+.key-toggle[aria-pressed="true"] { color: var(--accent); }
+.key-toggle svg {
+  width: 20px; height: 20px; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.qr-card { text-align: center; position: sticky; top: 24px; }
+/* The attribute must win over the display rules below — without this, clearing the
+   key hid the canvas logically but kept the old QR code visibly on screen. */
+[hidden] { display: none !important; }
+
+.qr-card canvas, .qr-card .qr-empty {
+  width: 232px; height: 232px; margin: 0 auto; display: block;
+  border-radius: 10px;
+}
+.qr-empty {
+  display: grid; place-items: center;
+  background: var(--bg-soft); border: 1px dashed var(--border);
+  color: var(--muted); font-size: 14px; padding: 20px;
+}
+.qr-hint { font-size: 14px; color: var(--muted); margin: 16px 0 0; }
+
+.warn {
+  margin-top: 16px; padding: 12px 14px;
+  background: var(--warn-bg); border: 1px solid var(--warn-border);
+  border-radius: 10px; font-size: 13px; color: var(--text); text-align: left;
+}
+
+
+.wrap footer { padding-inline: 0; border-top: 1px solid var(--border); }

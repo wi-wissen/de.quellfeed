@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Quell Feed",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "permissions": ["activeTab", "alarms", "contextMenus", "scripting", "storage", "tabs", "unlimitedStorage"],
+  "optional_host_permissions": ["*://*/*"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'"
+  }
+}

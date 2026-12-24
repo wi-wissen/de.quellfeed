@@ -1,0 +1,1498 @@
+/* ── Quell brand tokens ─────────────────────────────────────── */
+/* The light palette, written out once so the app has colours before theme.js runs. From
+   then on applyTheme() sets every one of these inline on <html>, so this list and
+   THEME_PALETTES in src/utils/theme.js must stay in step — a token defined here but
+   missing from a palette keeps the *previous* theme's value when the theme changes.
+   tests/theme.test.js enforces the parity. */
+:root {
+  --q-accent: #1f4f8f;
+  --q-accent-rgb: 31, 79, 143;
+  --q-on-accent: #ffffff;
+  --q-fill: #17181a;
+  --q-on-fill: #ffffff;
+  --q-text: #101113;
+  --q-text-muted: #63656b;
+  --q-bg: #fdfcf9;
+  --q-surface: #f3f1ec;
+  --q-surface-elevated: #ffffff;
+  --q-border: #e9e6df;
+  --q-bar-bg: #fdfcf9;
+  --q-bar-border: #e9e6df;
+  --q-input-bg: #f3f1ec;
+  --q-shadow: 0 18px 40px rgba(23, 32, 51, 0.05);
+  --q-danger: #b42318;
+  --q-warning: #d97706;
+  --q-success: #11795a;
+
+  --f7-theme-color: var(--q-accent);
+  /* Framework7 mixes every partially transparent theme tint (ripples, highlights) from
+     this triplet. It has to follow the theme, or those tints keep the light theme's colour. */
+  --f7-theme-color-rgb: var(--q-accent-rgb);
+  --f7-page-bg-color: var(--q-bg);
+  --f7-bars-bg-color: var(--q-bar-bg);
+  --f7-bars-text-color: var(--q-text);
+  --f7-bars-link-color: var(--q-text);
+  --f7-navbar-bg-color: var(--q-bar-bg);
+  --f7-navbar-text-color: var(--q-text);
+  --f7-navbar-link-color: var(--q-text);
+  --f7-toolbar-bg-color: var(--q-bar-bg);
+  --f7-toolbar-text-color: var(--q-text);
+  --f7-tabbar-link-inactive-color: var(--q-text-muted);
+  --f7-tabbar-link-active-color: var(--q-accent);
+  --f7-list-bg-color: var(--q-surface-elevated);
+  /* F7 paints `.list-strong ul` and the floating label of outline inputs inside a
+     strong list from this one variable (bundle: 3552-3555, 10636-10642). Its default
+     is a hardcoded #fff / #1c1c1d, which showed up as a white label patch in the
+     dark/sepia/slate themes. */
+  --f7-list-strong-bg-color: var(--q-surface);
+  --f7-list-item-title-text-color: var(--q-text);
+  --f7-list-item-after-text-color: var(--q-text-muted);
+  --f7-list-item-text-text-color: var(--q-text-muted);
+  --f7-list-item-subtitle-text-color: var(--q-text-muted);
+  /* The settings index and the sync index carry their one-line explanations in the item
+     footer. F7 leaves that colour at a hardcoded rgba (bundle:3473) — ours follows the
+     theme like every other muted text. */
+  --f7-list-item-footer-text-color: var(--q-text-muted);
+  --f7-block-strong-bg-color: var(--q-surface-elevated);
+  --f7-block-title-text-color: var(--q-text-muted);
+  /* The native list footnote: `.block-footer` under a list, `.block-header` above one —
+     the same component both iOS and Material use for the small grey explanatory line of
+     a settings section. Framework7 gives them a hardcoded rgba(0,0,0,.45) (bundle:2980)
+     and a px font size; ours follow the theme and the system font size instead. */
+  --f7-block-header-text-color: var(--q-text-muted);
+  --f7-block-footer-text-color: var(--q-text-muted);
+  --f7-block-header-font-size: 0.875rem;
+  --f7-block-footer-font-size: 0.875rem;
+  --f7-input-text-color: var(--q-text);
+  --f7-input-bg-color: var(--q-input-bg);
+  --f7-text-editor-border-color: var(--q-border);
+  --f7-dialog-bg-color: var(--q-surface-elevated);
+  --f7-popup-bg-color: var(--q-bg);
+  --f7-sheet-bg-color: var(--q-surface-elevated);
+  --f7-card-bg-color: var(--q-surface-elevated);
+  --f7-card-outline-border-color: var(--q-border);
+  --f7-safe-area-left: env(safe-area-inset-left);
+  --f7-safe-area-right: env(safe-area-inset-right);
+}
+
+html,
+body,
+#app,
+.framework7-root,
+.views,
+.view,
+.page,
+.page-content {
+  background: var(--q-bg);
+  color: var(--q-text);
+}
+
+body {
+  /* The platform's own UI typeface — San Francisco on iOS, Roboto on Android. */
+  font-family:
+    system-ui,
+    -apple-system,
+    Roboto,
+    'Segoe UI',
+    sans-serif;
+}
+
+.safe-areas {
+  background: var(--q-bg);
+}
+
+/* ── Bars ───────────────────────────────────────────────────────
+   Drawn by Framework7: floating glass on iOS, flat Material bars on Android. We hand it our
+   colours and nothing else — an opaque background or a border of our own on .navbar or
+   .toolbar is what used to make both platforms look like neither. */
+:root.ios,
+:root.ios.dark {
+  --f7-glass-bg-color: color-mix(in srgb, var(--q-surface-elevated) 82%, transparent);
+  --f7-glass-shadow: 0 0 0 0.5px var(--q-border), 0 6px 22px rgba(0, 0, 0, 0.1);
+  --f7-navbar-large-title-padding-left: 20px;
+  --f7-tabbar-link-inactive-color: var(--q-text-muted);
+  --f7-tabbar-link-highlight-bg-color: transparent;
+  --f7-tabbar-label-font-size: 11px;
+}
+
+/* Framework7 sets the tab colours on the .md class itself, past anything on :root. */
+:root.md,
+:root.md.dark {
+  --f7-tabbar-link-active-color: var(--q-accent);
+  --f7-tabbar-link-active-border-color: transparent;
+  --f7-tabbar-link-inactive-color: var(--q-text-muted);
+  --f7-navbar-title-font-weight: 400;
+}
+
+.nav-icon-link,
+.toolbar .link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tabbar .tab-link {
+  color: var(--q-text-muted);
+}
+
+.tabbar .tab-link-active {
+  color: var(--q-accent);
+}
+
+.md .views > .tabbar {
+  background: var(--q-surface);
+}
+
+/* Material marks the active tab with a pill behind the icon. */
+.md .tabbar .tab-link {
+  gap: 4px;
+}
+
+.md .tabbar .tab-icon-stack::before {
+  content: '';
+  position: absolute;
+  inset: -4px -20px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--q-accent) 22%, transparent);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.md .tabbar .tab-link-active .tab-icon-stack::before {
+  opacity: 1;
+  transform: none;
+}
+
+.ios .tabbar .tab-link {
+  gap: 3px;
+}
+
+.tab-icon-stack {
+  position: relative;
+  display: inline-flex;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.tab-icon-stack .tab-icon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The filled twin of a tab icon fades in when the tab is active. */
+.tab-icon--filled,
+.tab-link-active .tab-icon--outline {
+  opacity: 0;
+}
+
+.tab-link-active .tab-icon--filled {
+  opacity: 1;
+}
+
+.ios .tabbar .toolbar-inner {
+  gap: 10px;
+}
+
+.ios .tabbar .search-pane {
+  flex: 0 0 64px;
+  width: 64px;
+}
+
+.md .tabbar .search-pane {
+  display: none;
+}
+
+.add-fab a {
+  --f7-fab-bg-color: var(--q-fill);
+  --f7-fab-text-color: var(--q-on-fill);
+  background: var(--q-fill);
+  color: var(--q-on-fill);
+}
+
+.add-fab .app-icon {
+  font-size: 1.75rem;
+}
+
+.add-fab a {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+}
+
+/* The three tab roots carry their name big, on one line with their action. */
+.root-navbar {
+  --f7-navbar-inner-padding-left: 20px;
+  --f7-navbar-inner-padding-right: 20px;
+  --f7-navbar-title-font-size: 2.125rem;
+  --f7-navbar-title-font-weight: 700;
+  --f7-navbar-title-line-height: 1.2;
+}
+
+.root-navbar .title {
+  margin-right: auto;
+  /* Framework7 centres the title with an inline `left` when nothing stands beside it. */
+  left: 0 !important;
+  letter-spacing: -0.02em;
+}
+
+/* Glass works behind small buttons; a big headline over moving text needs calm ground. */
+.ios .root-navbar {
+  background: var(--q-bg);
+}
+
+:root.md .root-navbar {
+  --f7-navbar-height: 88px;
+  --f7-navbar-title-font-size: 2rem;
+  --f7-navbar-title-font-weight: 400;
+}
+
+.md .root-navbar .title {
+  letter-spacing: 0;
+}
+
+/* ── List head: search, switch, filter chips ────────────────── */
+.list-head {
+  background: var(--q-bg);
+  padding-bottom: 4px;
+}
+
+/* On Android there is no navbar above the lists: the search field IS the top of the
+   screen and stays there, below the status bar. */
+.md .list-head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-top: calc(8px + var(--f7-safe-area-top));
+}
+
+.list-search {
+  padding: 0 20px 12px;
+}
+
+.md .list-search {
+  padding-inline: 16px;
+}
+
+.list-search__field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 6px 0 16px;
+  border-radius: 28px;
+  background: var(--q-surface);
+  color: var(--q-text-muted);
+}
+
+.md .list-search__field {
+  height: 56px;
+  padding-left: 20px;
+}
+
+.list-search__field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--q-accent);
+}
+
+.list-search__field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--q-text);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.list-search__field input::placeholder {
+  color: var(--q-text-muted);
+  opacity: 1;
+}
+
+.list-search__field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.list-head button,
+.article-card__action,
+.quelled-note button,
+.summary-action,
+.reading-bar button,
+.display-sheet button {
+  appearance: none;
+  width: auto;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.list-head button:focus-visible,
+.article-card__action:focus-visible,
+.quelled-note button:focus-visible,
+.summary-action:focus-visible,
+.reading-bar button:focus-visible,
+.display-sheet button:focus-visible {
+  outline: 2px solid var(--q-accent);
+  outline-offset: 2px;
+}
+
+/* ── Undo toast: above the tab bar and the reading bar, in the page's inverse ── */
+:root .toast.toast-bottom {
+  --f7-toast-bg-color: var(--q-text);
+  --f7-toast-text-color: var(--q-bg);
+  --f7-toast-border-radius: 16px;
+  right: 16px;
+  bottom: calc(96px + var(--f7-safe-area-bottom));
+  left: 16px;
+  width: auto;
+  margin: 0 auto;
+  border-radius: 16px;
+}
+
+.toast .toast-button {
+  --f7-button-text-color: inherit;
+  color: inherit;
+  font-weight: 700;
+}
+
+.list-search__clear {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.list-switch {
+  display: flex;
+  margin: 0 20px 4px;
+}
+
+.list-head .list-switch button,
+.list-head .list-chips button {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ios .list-switch {
+  padding: 3px;
+  border-radius: 22px;
+  background: var(--q-surface);
+}
+
+.ios .list-head .list-switch button {
+  flex: 1;
+  height: 38px;
+  border-radius: 19px;
+  color: var(--q-text-muted);
+}
+
+.ios .list-head .list-switch button[aria-pressed='true'] {
+  background: var(--q-surface-elevated);
+  color: var(--q-text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+/* Dark surfaces cannot get lighter by "elevated" alone — the track has the same tone. */
+.ios.dark .list-head .list-switch button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--q-text) 18%, var(--q-surface));
+}
+
+.list-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 20px 8px;
+  scrollbar-width: none;
+}
+
+.list-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.list-head .list-chips button {
+  flex: none;
+  max-width: 15rem;
+  height: 40px;
+  padding: 0 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 20px;
+  background: var(--q-surface);
+}
+
+.list-head .list-chips button[aria-pressed='true'] {
+  background: var(--q-text);
+  color: var(--q-bg);
+}
+
+.md .list-switch {
+  gap: 8px;
+  margin-inline: 16px;
+}
+
+.md .list-chips {
+  padding-inline: 16px;
+}
+
+/* Material filter chips: outlined, tonal once selected. */
+.md .list-head .list-switch button,
+.md .list-head .list-chips button {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--q-text-muted);
+  font-weight: 500;
+}
+
+.md .list-head .list-switch button[aria-pressed='true'],
+.md .list-head .list-chips button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--q-accent) 18%, var(--q-bg));
+  color: var(--q-text);
+  box-shadow: none;
+}
+
+/* Room to scroll the last row out from under the floating button. */
+.md .article-list .page-content {
+  padding-bottom: calc(96px + var(--f7-tabbar-icons-height) + var(--f7-safe-area-bottom));
+}
+
+.quelled-note {
+  margin: 0;
+  padding: 14px 20px 24px;
+  color: var(--q-text-muted);
+  font-size: 0.9375rem;
+}
+
+.quelled-note button {
+  min-height: 44px;
+  padding: 0 6px;
+  color: var(--q-accent);
+  font-weight: 600;
+}
+
+.app-icon {
+  display: inline-flex;
+  width: 1em;
+  height: 1em;
+  font-size: 1.3rem;
+  color: currentColor;
+  vertical-align: middle;
+  pointer-events: none;
+}
+
+/* Lifted from ion-icon's shadow DOM. We render the SVGs inline (see src/utils/icons.js),
+   so they live in the light DOM and these rules have to be here — without them the outline
+   icons lose their stroke and the filled ones come out black. */
+.app-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.app-icon .ionicon-fill-none {
+  fill: none;
+}
+
+.app-icon .ionicon-stroke-width {
+  stroke-width: var(--ionicon-stroke-width, 32px);
+}
+
+.app-icon--xl {
+  font-size: 3rem;
+}
+
+.app-icon--inline {
+  font-size: 1em;
+}
+
+/* The eye inside key/password fields (SecretInput). Anchored to the right edge of
+   .item-input-wrap — the same corner and vertical line F7 uses for its clear button
+   (which these fields therefore do not have). */
+.secret-input .item-input-wrap input {
+  /* Long keys must not run under the eye. */
+  padding-right: 44px;
+}
+
+/* Framework7 stretches every button in a list to full width. Here that would cover the field:
+   a tap on it would reveal the secret instead of putting the cursor there. */
+.list .secret-input__toggle {
+  position: absolute;
+  left: auto;
+  width: auto;
+  right: 0;
+  top: calc(var(--f7-input-height) / 2);
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  margin: 0;
+  padding: 10px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--q-text-muted);
+  cursor: pointer;
+}
+
+.secret-input__toggle[aria-pressed='true'] {
+  color: var(--q-accent);
+}
+
+/* Framework7 never sizes the MD preloader's SVG (<svg viewBox="0 0 36 36"> without
+   width/height) — how big it renders is left to the engine. The Android WebView picks
+   the SVG default size, so the circle ends up larger than the preloader box and spins
+   around a point outside its own centre. Pinning it to the box fixes the rotation. */
+.preloader svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.color-accent {
+  color: var(--q-accent);
+}
+
+/* All four follow the palette. Warning and danger used to be hardcoded hexes while
+   success already read its token, so a trash icon stayed the same red on the OLED-black
+   theme as on white — the palettes even carried a `q-danger` nobody consumed. */
+.color-warning {
+  color: var(--q-warning);
+}
+
+.color-success {
+  color: var(--q-success);
+}
+
+.color-danger {
+  color: var(--q-danger);
+}
+
+.list,
+.list ul,
+.item-content,
+.item-inner,
+.block,
+.block-title,
+.item-title,
+.item-after,
+.item-subtitle,
+.item-text,
+.item-input-wrap,
+.item-input-wrap input,
+.item-input-wrap textarea,
+.item-input-wrap select {
+  color: var(--q-text);
+}
+
+.list ul {
+  background: var(--q-surface-elevated);
+}
+
+/* A grouped list is a quiet filled block on the page, as in both systems' settings. */
+.list-strong ul {
+  background: var(--q-surface);
+}
+
+/* Full-bleed lists need the edge hairlines; inset lists already have a rounded
+   border of their own and would end up with two. */
+.list:not(.inset):not(.list-strong) ul {
+  border-top: 1px solid var(--q-border);
+  border-bottom: 1px solid var(--q-border);
+}
+
+/* Framework7 derives every rounded corner of an inset list from ONE variable
+   (bundle: 4095-4130): the `ul`, `li.swipeout:first/last-child` and `li:first-child > a`
+   all get `--f7-list-inset-border-radius`. Its default differs per theme
+   (.ios: 8px, bundle:3439 — .md: 16px, bundle:3497). Rounding only the `ul` by hand
+   left the items at the theme default, so their square/8px corners poked out of the
+   16px ul — that was the "bleeding" corner. Set the variable, let F7 round everything. */
+:root.ios,
+:root.md {
+  --f7-list-inset-border-radius: 16px;
+}
+
+/* The hairline of an inset list is drawn as a ring, not a border: a box-shadow follows
+   F7's border-radius exactly, sits outside the border box (no 1px layout shift that the
+   item dividers would then overshoot) and needs no `overflow: hidden` that would clip
+   F7's swipeout. Needed because --q-surface-elevated equals --q-bg in the light theme. */
+.list-strong.inset ul,
+.list-strong-ios.inset ul,
+.list-strong-md.inset ul {
+  box-shadow: 0 0 0 1px var(--q-border);
+}
+
+/* `.item-content` deliberately has NO background: F7 keeps list items transparent and
+   lets the (rounded) `ul` supply the surface. An opaque item-content paints square
+   corners over the ul's rounded ones — the second half of the corner bleed. Swipeout
+   still works: F7 parks the actions outside the item (`translateX(100% + 1px)`,
+   bundle:7782-7785) inside an `overflow: hidden` li (bundle:7709). */
+.block-strong,
+.card {
+  background: var(--q-surface-elevated);
+}
+
+.item-after,
+.item-subtitle,
+.item-text,
+.block-title,
+.feed-item-url,
+.empty-state,
+.article-card__meta,
+.settings-note {
+  color: var(--q-text-muted);
+}
+
+.item-inner::after,
+.list .item-inner::after {
+  background: var(--q-border);
+}
+
+.block-strong,
+.card {
+  border: 1px solid var(--q-border);
+  border-radius: 18px;
+  box-shadow: var(--q-shadow);
+}
+
+/* Inputs use Framework7's `outline` variant, which draws the box itself. We only
+   feed it our tokens — hand-rolling a second border here is what produced the
+   double frames and the double dropdown arrow. */
+:root {
+  /* F7 hardcodes #000/#fff here (bundle: 4536-4539) and only swaps them on its `.dark`
+     class. theme.js sets that class now, but sepia is a *light* theme with a warm
+     background — a generic grey would sit in it like a stain. So: our tokens. */
+  --f7-segmented-strong-bg-color: color-mix(in srgb, var(--q-text) 8%, transparent);
+  --f7-segmented-strong-button-text-color: var(--q-text-muted);
+  --f7-segmented-strong-button-active-text-color: var(--q-text);
+  --f7-segmented-strong-button-active-bg-color: var(--q-surface-elevated);
+  --f7-button-text-color: var(--q-accent);
+
+  --f7-input-outline-border-color: var(--q-border);
+  --f7-input-outline-focused-border-color: var(--q-accent);
+  --f7-input-outline-border-radius: 12px;
+  --f7-input-placeholder-color: var(--q-text-muted);
+  --f7-label-text-color: var(--q-text-muted);
+  --f7-input-focused-label-text-color: var(--q-accent);
+}
+
+.item-input-wrap input,
+.item-input-wrap select,
+.item-input-wrap textarea {
+  background: transparent;
+  color: var(--q-text);
+}
+
+.item-input-wrap input::placeholder,
+.item-input-wrap textarea::placeholder {
+  color: var(--q-text-muted);
+}
+
+.item-input-wrap textarea {
+  min-height: 8rem;
+}
+
+/* One chevron — F7's. `<f7-list-input type="select">` renders the wrap with the class
+   `input-dropdown` (framework7-vue/components/list-input.js:394-396) and F7 draws its own
+   triangle on it plus the matching padding-right (bundle:10558-10583). It does NOT reset
+   the native control, so the browser arrow has to go — that is all `appearance: none` is
+   for here. Drawing a second chevron on top of F7's was the doubling. */
+.item-input-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* F7 hardcodes the triangle colour (`border-top: 5px solid #727272`, bundle:10573) —
+   there is no --f7-* variable for it, so the colour is the one thing we override. */
+.input-dropdown-wrap::before,
+.input-dropdown::before {
+  border-top-color: var(--q-text-muted);
+}
+
+.item-input-wrap select option {
+  color: var(--q-text);
+  background: var(--q-surface-elevated);
+}
+
+.item-input-focused .item-floating-label,
+.item-input-focused .item-label,
+.item-input-focused .input-label {
+  color: var(--q-accent);
+}
+
+.button {
+  border-radius: 14px;
+}
+
+.button-fill,
+.button.button-fill {
+  background: var(--q-fill);
+  color: var(--q-on-fill);
+}
+
+/* ── Settings notes ─────────────────────────────────────────────
+   Every explanatory line in the settings is one of four things, and each has exactly one
+   look. The neutral two are Framework7's own list header/footer — the native grouped-list
+   footnote of both iOS and Material — so they align with the inset lists by construction
+   and need no styling beyond a readable line height:
+
+     <f7-block-header>            lead-in above the list/section it introduces
+     <f7-block-footer>            footnote below the list it explains  ← the default
+     <f7-block-footer|-header
+       class="settings-warning">  a caution: costs you something if you skip it
+     <f7-block strong inset
+       class="settings-empty">    "there is nothing here yet" placeholder
+
+   `.settings-note` is the hand-rolled predecessor. The settings pages no longer use it;
+   AddFeedPage and AddLinkPage still do, so it stays — matched to the native footnote so
+   the two are indistinguishable. */
+.block-header,
+.block-footer,
+.settings-note {
+  line-height: 1.45;
+}
+
+.settings-note {
+  margin-top: 0;
+  font-size: var(--f7-block-footer-font-size);
+}
+
+/* A note with two thoughts in it is two paragraphs, not two stacked blocks — that is what
+   made the same kind of hint sit at a different distance from its list on every page. */
+.block-header p,
+.block-footer p {
+  margin: 0 0 0.5em;
+}
+
+.block-header p:last-child,
+.block-footer p:last-child {
+  margin-bottom: 0;
+}
+
+/* A warning must not read as a footnote: full text colour instead of muted, and a rule
+   in the theme's warning colour down the gutter. The margins put that rule exactly where
+   an inset list's left edge is, so it lines up with the list it warns about. */
+.settings-warning {
+  color: var(--q-text);
+  margin-left: calc(var(--f7-block-padding-horizontal, 16px) + var(--f7-safe-area-left));
+  margin-right: calc(var(--f7-block-padding-horizontal, 16px) + var(--f7-safe-area-right));
+  padding-left: 0.75rem;
+  padding-right: 0;
+  border-left: 3px solid var(--q-warning);
+}
+
+/* An empty list is not a footnote either — it stands in for the list, so it takes the
+   list's surface and inset. */
+.settings-empty {
+  color: var(--q-text-muted);
+  text-align: center;
+}
+
+.settings-action-item {
+  cursor: pointer;
+}
+
+.settings-action-item .item-after {
+  display: none;
+}
+
+/* Size steps as growing A's — a reader convention, and it needs no unit label.
+   The inset margin matches Framework7's own inset lists so it lines up with them. */
+.reading-segmented {
+  margin: 0 var(--f7-list-inset-side-margin, 16px);
+}
+
+.reading-segmented .button {
+  align-items: baseline;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  line-height: 1;
+}
+
+.color-muted {
+  color: var(--q-text-muted);
+}
+
+/* The app's own footnote at the very bottom of the settings index. */
+.settings-about {
+  margin-top: 1.5rem;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.sync-actions .button {
+  flex: 1;
+}
+
+/* A line of its own. */
+.sync-actions .sync-actions__wide {
+  flex-basis: 100%;
+}
+
+/* The three sync targets are not interchangeable, so each row's footer is a full sentence
+   about what it can and cannot carry. Framework7's footer line-height (1.2) is meant for
+   a label; a sentence needs air. */
+.sync-targets .item-footer {
+  margin-top: 0.25rem;
+  line-height: 1.4;
+}
+
+/* ── Reading view: headline, summary, action bar ───────────── */
+.reading-header {
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem 1rem;
+}
+
+.ios .reading-header {
+  padding-top: 0;
+}
+
+.reading-header__meta {
+  margin: 0 0 0.6rem;
+  color: var(--q-text-muted);
+  font-family:
+    system-ui,
+    -apple-system,
+    Roboto,
+    sans-serif;
+  font-size: 0.875rem;
+}
+
+.reading-header__title {
+  margin: 0 0 1.1rem;
+  font-size: clamp(1.7em, 1.5em + 1vw, 2.4em);
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.reading-note {
+  padding: 8px 20px;
+  font-size: 0.875rem;
+  color: var(--q-text-muted);
+  text-align: center;
+}
+
+.summary-card,
+.summary-action {
+  background: color-mix(in srgb, var(--q-accent) 12%, var(--q-bg));
+}
+
+.summary-card {
+  padding: 16px 18px 18px;
+  border-radius: 20px;
+}
+
+.summary-card__label {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0;
+  color: var(--q-accent);
+  font-family:
+    system-ui,
+    -apple-system,
+    Roboto,
+    sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.summary-card__text {
+  margin: 0.5rem 0 0;
+  color: var(--q-text);
+  line-height: 1.5;
+}
+
+.reading-header .summary-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  width: 100%;
+  min-height: 50px;
+  border-radius: 25px;
+  background: color-mix(in srgb, var(--q-accent) 12%, var(--q-bg));
+  color: var(--q-accent);
+  font-family:
+    system-ui,
+    -apple-system,
+    Roboto,
+    sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.md .reading-header .summary-action {
+  width: auto;
+  padding: 0 22px 0 18px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.reading-page .page-content {
+  padding-bottom: calc(112px + var(--f7-safe-area-bottom));
+}
+
+.reading-bar {
+  position: absolute;
+  z-index: 500;
+  inset-inline: 0;
+  bottom: calc(20px + var(--f7-safe-area-bottom));
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0 calc(16px + var(--f7-safe-area-right)) 0 calc(16px + var(--f7-safe-area-left));
+  pointer-events: none;
+}
+
+.md .reading-bar {
+  justify-content: center;
+}
+
+.reading-bar > * {
+  pointer-events: auto;
+}
+
+.reading-bar__pane {
+  display: flex;
+  align-items: center;
+  height: 58px;
+  padding: 0 8px;
+  border-radius: 29px;
+  background: color-mix(in srgb, var(--q-surface-elevated) 82%, transparent);
+  color: var(--q-text);
+  box-shadow:
+    0 0 0 0.5px var(--q-border),
+    0 6px 22px rgba(0, 0, 0, 0.14);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+}
+
+.md .reading-bar__pane {
+  height: 64px;
+  border-radius: 32px;
+  background: var(--q-surface);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+}
+
+.reading-bar .reading-bar__button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+}
+
+.reading-bar .app-icon {
+  font-size: 1.5rem;
+}
+
+.reading-bar__button:disabled {
+  opacity: 0.35;
+}
+
+.reading-bar .reading-bar__primary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 58px;
+  margin-left: auto;
+  padding: 0 24px 0 20px;
+  border-radius: 29px;
+  background: var(--q-fill);
+  color: var(--q-on-fill);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.md .reading-bar .reading-bar__primary {
+  height: 64px;
+  margin-left: 0;
+  border-radius: 20px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* ── Display sheet: size, typeface, width, theme ───────────── */
+.display-sheet {
+  --f7-sheet-border-radius: 28px;
+}
+
+.display-sheet__content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 10px 20px calc(24px + var(--f7-safe-area-bottom));
+}
+
+.display-sheet__handle {
+  align-self: center;
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--q-border);
+}
+
+.display-sheet__size {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.display-sheet .display-sheet__size button {
+  width: 76px;
+  height: 48px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--q-text) 7%, transparent);
+  font-size: 1rem;
+}
+
+.display-sheet .display-sheet__size button:last-child {
+  font-size: 1.55rem;
+}
+
+.display-sheet__size button:disabled {
+  opacity: 0.4;
+}
+
+.display-sheet__dots {
+  display: flex;
+  gap: 14px;
+}
+
+.display-sheet__dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--q-text) 20%, transparent);
+}
+
+.display-sheet__dots .is-active {
+  background: var(--q-accent);
+}
+
+.display-sheet__row {
+  display: flex;
+  gap: 10px;
+}
+
+.display-sheet .display-sheet__row button {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 6px;
+  border: 2px solid var(--q-border);
+  border-radius: 16px;
+  font-size: 0.9375rem;
+}
+
+.display-sheet .display-sheet__row button[aria-pressed='true'] {
+  border-color: var(--q-accent);
+}
+
+/* Four names of very different length: each gets the room its word needs. */
+.display-sheet .display-sheet__row--themes button {
+  flex: 1 1 auto;
+  padding: 0 4px;
+  font-size: 0.875rem;
+}
+
+.display-sheet .display-sheet__row--themes {
+  gap: 8px;
+}
+
+/* Bleeds to the sheet's edge, so a cut-off name says there is more to scroll to. */
+.display-sheet__row--scroll {
+  margin: 0 -20px;
+  padding: 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.display-sheet__row--scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.display-sheet .display-sheet__row--scroll button {
+  flex: none;
+  padding: 0 16px;
+}
+
+/* Family and size come inline from the store — a preview that does not render in
+   the real reading font is not a preview. */
+.reading-preview {
+  color: var(--q-text);
+  min-height: 3.5rem;
+  display: flex;
+  align-items: center;
+}
+
+/* ── Article card ───────────────────────────────────────────── */
+.article-card {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--q-border);
+  position: relative;
+  background: var(--q-bg);
+}
+
+/* The whole card is the click target (it opens the reading view), so it has to look like
+   one. Only background-color is animated — never transform — because the card lives in an
+   F7 swipeout that owns the transform of `.swipeout-content` (bundle:7716-7725). */
+.article-card {
+  transition: background-color 150ms ease;
+}
+
+/* Pointer-only: on touch a :hover state would stick after the tap and would light up while
+   swiping. `(hover: hover) and (pointer: fine)` keeps it to real mice/trackpads. */
+@media (hover: hover) and (pointer: fine) {
+  .article-card {
+    cursor: pointer;
+  }
+
+  .article-card:hover {
+    /* Tinted with --q-text so it works in every theme: a fixed grey would be invisible on
+       the OLED-black theme and muddy in sepia. */
+    background: color-mix(in srgb, var(--q-text) 6%, var(--q-bg));
+  }
+
+  .article-card:active {
+    background: color-mix(in srgb, var(--q-text) 11%, var(--q-surface-elevated));
+    transition-duration: 0ms;
+  }
+}
+
+/* Keyboard affordance. Inert until the card gets `tabindex="0"` in ArticleCard.vue —
+   see report; the style is ready for it. */
+.article-card:focus-visible {
+  outline: 2px solid var(--q-accent);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--q-text) 6%, var(--q-bg));
+}
+
+/* A click on the card's chrome (padding, thumbnail, the gap between the lines) must not
+   start a text selection — that is the drag that smears a blue selection across a control
+   you meant to press, and on touch it fights the swipeout. The text itself stays
+   selectable on pointer devices, where selecting is a real feature; on touch we keep it
+   off so long-press/swipe belong to the swipeout. */
+.article-card {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .article-card__meta,
+  .article-card__title {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+.article-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.article-card__source {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--q-text-muted);
+  font-size: 0.8125rem;
+}
+
+.article-card__source-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.article-card__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  object-fit: contain;
+}
+
+.article-card__initial {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.article-card__title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--q-text);
+  font-size: 1.0625rem;
+  line-height: 1.28;
+  letter-spacing: -0.008em;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* Read articles step back, unread ones carry the weight. */
+.article-card:not(.is-unread) .article-card__title {
+  color: var(--q-text-muted);
+}
+
+.article-card__title.unread {
+  font-weight: 600;
+}
+
+.article-card__meta {
+  margin-top: auto;
+  padding-top: 2px;
+  font-size: 0.8125rem;
+}
+
+.article-card__side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.article-card__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 76px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--q-surface);
+}
+
+.article-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 44px to hit, but only the icon to see: the margins let it share the meta line. */
+.article-card .article-card__action {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: auto -10px -12px 0;
+  color: var(--q-text-muted);
+}
+
+/* Accent only where it says something: a filled bookmark is "saved". */
+.article-card .article-card__action[aria-pressed='true'] {
+  color: var(--q-accent);
+}
+
+/* ── Reading view iframe ────────────────────────────────────── */
+.reading-iframe {
+  width: 100%;
+  border: none;
+  flex: 1;
+  display: block;
+  background: var(--q-bg);
+}
+
+/* ── Empty state ────────────────────────────────────────────── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 32px;
+  text-align: center;
+  gap: 12px;
+}
+
+.empty-state__icon {
+  opacity: 0.4;
+}
+
+.empty-state__text {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.empty-state__text--subtle {
+  max-width: 36ch;
+  font-size: 13px;
+  color: var(--q-text-muted);
+}
+
+/* ── Feed list ──────────────────────────────────────────────── */
+.feed-item-url {
+  font-size: 12px;
+}
+
+/* Both article lists (Feed and Saved) are full-bleed card stacks. Only the Feed page
+   used to carry this class, so the Saved list still picked up the generic list rules
+   and drew an edge hairline the Feed list never had — the stray line at the end. */
+.article-list .list {
+  --f7-list-media-item-padding-vertical: 0px;
+  --f7-list-media-item-padding-horizontal: 0px;
+  margin: 0;
+}
+
+.article-list .list ul {
+  background: var(--q-bg);
+  border-top: none;
+  border-bottom: none;
+}
+
+/* The first row follows the switch directly, and every row draws its own rule. */
+.article-list .list ul::before,
+.article-list .list ul::after {
+  display: none;
+}
+
+.article-list .article-card-item .item-content,
+.article-list .article-card-item .item-inner {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.article-list .article-card-item .item-inner {
+  margin-left: 0;
+}
+
+/* The card draws its own rule between items — Framework7's item divider would be a
+   second one on top of it. */
+.article-list .article-card-item .item-inner::after {
+  display: none;
+}
+
+/* ── Long-press auf Artikelkarten (Listen) ──────────────────────────────────────
+   Neuer Block ans Dateiende — siehe src/components/ArticleCard.vue.
+   ────────────────────────────────────────────────────────────────────────────── */
+
+/* Holding a card down opens its action menu, so while the finger is down the card must
+   not also be a text-selection or image-save target: Android would otherwise put its
+   native "select / copy / share image" popup on top of our sheet, and iOS would show the
+   link callout. The article text itself is selectable where it belongs — in the reading
+   view — so nothing is lost here. */
+.article-card {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The thumbnail is the one part of the card that a browser treats as an object in its own
+   right — a long press on an <img> raises "save image", and a right click raises the image
+   context menu before ours. It is decoration, so it does not need to be a target at all. */
+.article-card__thumb img {
+  -webkit-touch-callout: none;
+  pointer-events: none;
+}
+
+/* ── Read-aloud player (ReadingView) ──────────────────────────────────────────
+   A transport bar, not a status line: the reader is listening, so the controls have to be
+   reachable with a thumb and readable at a glance. The highlight of the paragraph being
+   spoken lives INSIDE the article iframe and is injected there by ReadingView — it cannot
+   be styled from here. */
+.speech-player__pane {
+  flex: 1;
+  height: 68px;
+  border-radius: 34px;
+}
+
+.reading-bar .speech-player__main {
+  background: var(--q-fill);
+  color: var(--q-on-fill);
+}
+
+.speech-player__status {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0 0.45rem;
+}
+
+.speech-player__position {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--q-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.speech-player__track {
+  display: block;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--q-border);
+  overflow: hidden;
+}
+
+.speech-player__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--q-accent);
+  transition: width 240ms ease;
+}
+
+/* ── Quell filter (AI feed filter) ────────────────────────────
+   Quelled articles are stored, never deleted. When the user opts
+   to see them ("Show quelled items"), they render dimmed and
+   tagged so the list still reads as filtered. */
+
+.article-card.is-quelled {
+  opacity: 0.5;
+}
+
+.article-card__quelled-tag {
+  font-style: italic;
+}
+
+/* The feed detail page shows the full feed URL — long and unbreakable
+   by nature, so it must wrap instead of pushing the layout. */
+.feed-detail-url .item-title {
+  white-space: normal;
+  word-break: break-all;
+  font-size: 0.85rem;
+}

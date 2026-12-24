@@ -5,7 +5,17 @@ import prettier from 'eslint-config-prettier'
 
 export default [
   {
-    ignores: ['dist/**', 'android/**', 'ios/**', 'docs/**', 'node_modules/**', 'coverage/**'],
+    ignores: [
+      '**/dist/**',
+      'apps/mobile/dist-web/**',
+      'apps/extension/.build/**',
+      'apps/server/guest/**',
+      'apps/mobile/android/**',
+      'apps/mobile/ios/**',
+      'docs/**',
+      '**/node_modules/**',
+      '**/coverage/**',
+    ],
   },
   js.configs.recommended,
   ...pluginVue.configs['flat/recommended'],
@@ -31,15 +41,19 @@ export default [
     },
   },
   {
-    files: ['tests/**', '*.config.mjs', 'vite.config.mjs', 'scripts/**', 'capacitor.config.js'],
+    files: ['**/tests/**', '**/*.config.mjs', '**/scripts/**', '**/capacitor.config.js'],
     languageOptions: { globals: { ...globals.node, ...globals.vitest } },
   },
   {
-    files: ['tests/**'],
+    files: ['apps/extension/**', 'apps/mobile/src/utils/**'],
+    languageOptions: { globals: globals.webextensions },
+  },
+  {
+    files: ['**/tests/**'],
     rules: { 'vue/one-component-per-file': 'off', 'vue/component-definition-name-casing': 'off' },
   },
   {
-    files: ['capacitor.config.js'],
+    files: ['**/capacitor.config.js'],
     languageOptions: { sourceType: 'commonjs' },
   },
   // Formatting is Prettier's job; this switches off every rule that would fight it.

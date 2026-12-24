@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quell Feed: KI einrichten</title>
+<meta name="description" content="Richte die KI-Funktionen von Quell Feed am großen Bildschirm ein und gib sie per QR-Code ans Handy weiter. Alles bleibt in deinem Browser.">
+<meta name="robots" content="noindex">
+<link rel="alternate" hreflang="en" href="https://quellfeed.de/setup-ai">
+<link rel="alternate" hreflang="de" href="https://quellfeed.de/de/setup-ai">
+<link rel="alternate" hreflang="x-default" href="https://quellfeed.de/setup-ai">
+<script src="../assets/language.js"></script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="../assets/site.css">
+
+<link rel="stylesheet" href="../assets/setup-ai.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <a class="brand" href="index.html">
+      <svg viewBox="214 214 596 596" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M233.6 512C233.6 363.546 353.946 243.2 502.4 243.2C650.854 243.2 771.2 363.546 771.2 512C771.2 545.824 764.954 578.189 753.549 608L596.461 608C621.357 583.603 636.8 549.606 636.8 512C636.8 437.773 576.627 377.6 502.4 377.6C428.173 377.6 368 437.773 368 512C368 586.227 428.173 646.4 502.4 646.4L502.4 780.8C353.946 780.8 233.6 660.454 233.6 512ZM566.4 646.4L784 646.4Q803.2 646.4 803.2 665.6L803.2 761.6Q803.2 780.8 784 780.8L566.4 780.8Q547.2 780.8 547.2 761.6L547.2 665.6Q547.2 646.4 566.4 646.4Z"/></svg>
+      Quell Feed
+    </a>
+  </header>
+
+  <h1>KI auf dem Handy einrichten</h1>
+  <p class="sub" style="max-width:none">
+    Quell Feed kann lange Artikel zusammenfassen, übersetzen und deine Feeds nach deinen
+    Wünschen filtern, wenn du das einschaltest. Dahinter steckt kein Konto und kein Abo: Du
+    bringst deinen eigenen <strong>API-Schlüssel</strong> von einem KI-Anbieter mit (wie eine
+    Prepaidkarte, unten steht, <a href="#get-key">wie du einen bekommst</a>), und die App
+    spricht direkt mit dem Anbieter. Ohne Schlüssel bleiben die KI-Funktionen aus, alles
+    andere funktioniert trotzdem.
+  </p>
+
+  <h2 style="margin:8px 0 10px">Schlüssel hier eintippen, mit dem Handy scannen</h2>
+  <p class="sub" style="max-width:none;margin-bottom:24px">
+    Lange Schlüssel tippt niemand gern am Handy. Fülle die Felder hier am großen Bildschirm aus
+    und scanne den QR-Code mit der Kamera. Quell Feed fragt nach, bevor es etwas speichert.
+    <strong>Nichts, was du hier eingibst, verlässt diesen Browser-Tab.</strong>
+  </p>
+
+  <div class="grid">
+    <form class="card" autocomplete="off">
+      <label for="preset">Anbieter</label>
+      <select id="preset">
+        <option value="openrouter-deepseek">OpenRouter — DeepSeek V4 Flash (schnell, günstig)</option>
+        <option value="openrouter-free">OpenRouter — kostenlose Modelle</option>
+        <option value="openai-nano">OpenAI — GPT-5.4 nano</option>
+        <option value="custom">Eigener (jeder OpenAI-kompatible Dienst)</option>
+      </select>
+
+      <div id="custom-fields" hidden>
+        <label for="baseUrl">Basis-URL</label>
+        <input id="baseUrl" type="url" placeholder="https://my-server.example/v1" spellcheck="false">
+
+        <label for="model">Modell</label>
+        <input id="model" type="text" placeholder="z. B. llama-3.3-70b" spellcheck="false">
+        <p class="field-hint">Was dein Dienst im Feld <code>model</code> erwartet.</p>
+      </div>
+
+      <label for="apiKey">API-Schlüssel</label>
+      <div class="key-wrap">
+        <input id="apiKey" type="password" placeholder="sk-…" spellcheck="false">
+        <button type="button" class="key-toggle" id="key-toggle" aria-pressed="false" aria-label="Schlüssel anzeigen" data-show="Schlüssel anzeigen" data-hide="Schlüssel verbergen">
+          <svg id="key-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg id="key-eye-off" viewBox="0 0 24 24" hidden><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        </button>
+      </div>
+      <p class="field-hint">
+    Den legst du beim Anbieter an: bei OpenRouter unter <em>Keys</em>, bei OpenAI unter
+    <em>API keys</em>.
+  </p>
+    </form>
+
+    <div class="card qr-card">
+      <div class="qr-empty" id="qr-empty">Der QR-Code erscheint, sobald der Schlüssel eingetragen ist.</div>
+      <canvas id="qr" hidden></canvas>
+      <p class="qr-hint" id="qr-hint" hidden>
+        Mit der Kamera des Handys scannen und „Mit Quell Feed öffnen“ antippen.
+      </p>
+      <div class="warn">
+    Dieser QR-Code enthält deinen echten API-Schlüssel. Behandle ihn wie ein Passwort: Teile
+    keine Screenshots davon und schließe den Tab, wenn du fertig bist.
+  </div>
+    </div>
+  </div>
+
+  <h2 id="get-key" style="margin:8px 0 10px">Woher bekomme ich einen Schlüssel?</h2>
+  <p class="sub" style="margin-bottom:20px">
+    Ein Schlüssel ist wie eine Prepaidkarte für KI: Du legst ihn einmal beim Anbieter an, lädst
+    ein paar Euro auf, und die App nutzt ihn nur, wenn du auf Zusammenfassen oder Übersetzen
+    tippst oder ein Feed-Filter läuft.
+  </p>
+
+  <div class="card" style="margin-bottom:16px">
+    <details open>
+      <summary style="font-weight:600;cursor:pointer">OpenRouter (empfohlen: ein Schlüssel, viele Modelle)</summary>
+      <ol style="margin:12px 0 4px;padding-left:20px;color:var(--muted)">
+        <li>Öffne <strong>openrouter.ai</strong> und melde dich an (geht auch mit Google oder GitHub).</li>
+        <li>Menü oben rechts → <strong>Credits</strong> → einen kleinen Betrag aufladen (5&nbsp;€ reichen lange, eine Zusammenfassung kostet Bruchteile eines Cents).</li>
+        <li>Menü oben rechts → <strong>Keys</strong> → <strong>Create key</strong>, als Name zum Beispiel „Quell Feed“.</li>
+        <li>Den Schlüssel (beginnt mit <code>sk-or-</code>) oben in das Feld kopieren. Fertig.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="card" style="margin-bottom:64px">
+    <details>
+      <summary style="font-weight:600;cursor:pointer">OpenAI</summary>
+      <ol style="margin:12px 0 4px;padding-left:20px;color:var(--muted)">
+        <li>Öffne <strong>platform.openai.com</strong> und melde dich an (das ist die Seite für Entwickler; ein ChatGPT-Abo ist etwas anderes und nicht nötig).</li>
+        <li><strong>Settings → Billing</strong> → Zahlungsmittel oder Guthaben hinterlegen.</li>
+        <li><strong>API keys</strong> → <strong>Create new secret key</strong>.</li>
+        <li>Den Schlüssel (beginnt mit <code>sk-</code>) oben in das Feld kopieren. Er wird nur einmal angezeigt.</li>
+      </ol>
+    </details>
+  </div>
+
+  <footer>
+    <a href="index.html">Quell Feed</a> ·
+    <a href="https://wi-wissen.de/impressum.html">Impressum</a> ·
+    <a href="https://wi-wissen.de/datenschutz.html">Datenschutz</a> ·
+    <a href="/setup-ai" hreflang="en" lang="en">English</a>
+  </footer>
+</div>
+
+<script src="../assets/qrcode.min.js"></script>
+<script src="../assets/setup-ai.js"></script>
+
+</body>
+</html>

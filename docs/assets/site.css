@@ -1,0 +1,69 @@
+/* Shared by index.html and setup-ai.html. Colours are the app's own tokens
+   (apps/mobile/src/utils/theme.js); fonts come from Fontsource and are served from here. */
+@font-face { font-family: Literata; src: url(fonts/literata.woff2) format('woff2'); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: Inter; src: url(fonts/inter.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+
+:root {
+  color-scheme: light dark;
+  --blue: #1f4f8f;
+  --ring: #2c5ea1;
+  --paper: #fdfcf9;
+  --surface: #f3f1ec;
+  --card: #ffffff;
+  --line: #e3dfd6;
+  --ink: #101113;
+  --muted: #5c5e64;
+  --accent: #1f4f8f;
+  --fill: #17181a;
+  --on-fill: #ffffff;
+  --serif: Literata, Georgia, serif;
+  --sans: Inter, system-ui, sans-serif;
+  --gutter: max(5vw, 20px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --blue: #173d70;
+    --ring: #214c85;
+    --paper: #0c0d10;
+    --surface: #17181c;
+    --card: #1b1d21;
+    --line: #2b2d33;
+    --ink: #f3f3f5;
+    --muted: #a4a6ae;
+    --accent: #8db8f5;
+    --fill: #f3f3f5;
+    --on-fill: #17181a;
+  }
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--sans); overflow-x: clip; }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: 3px; }
+h1, h2 { margin: 0; font-family: var(--serif); font-weight: 560; letter-spacing: -.022em; line-height: 1.06; text-wrap: balance; }
+h2 { font-size: clamp(34px, 5vw, 58px); }
+h3 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
+p { margin: 0; text-wrap: pretty; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+.band { padding: clamp(72px, 10vw, 140px) var(--gutter); }
+.in { max-width: 1180px; margin-inline: auto; }
+.lede { font-size: clamp(18px, 1.7vw, 21px); line-height: 1.55; color: var(--muted); max-width: 56ch; }
+
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 650; font-size: 18px; letter-spacing: -.015em; text-decoration: none; }
+.brand svg { width: 28px; height: 28px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 26px; border-radius: 27px; background: var(--fill); color: var(--on-fill); font-weight: 600; text-decoration: none; transition: transform .2s; }
+.btn:hover { transform: translateY(-2px); }
+
+footer { padding: 36px var(--gutter) 48px; color: var(--muted); font-size: 15px; }
+footer .in { display: flex; flex-wrap: wrap; gap: 8px 26px; align-items: center; }
+footer .brand { color: var(--ink); margin-right: auto; }
+footer a:not(.brand) { padding-block: 10px; }
+footer p { flex-basis: 100%; max-width: 74ch; margin-top: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}

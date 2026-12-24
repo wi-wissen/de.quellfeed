@@ -1,0 +1,14 @@
+{
+  "name": "@quell-feed/server",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Quell Feed's own server: TrailBase plus a small module of ours.",
+  "scripts": {
+    "build:guest": "cd guest && cargo build --release --locked --target wasm32-wasip2",
+    "test": "vitest run --config vitest.integration.mjs"
+  },
+  "dependencies": {
+    "@quell-feed/core": "*"
+  }
+}

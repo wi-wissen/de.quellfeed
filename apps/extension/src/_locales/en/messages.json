@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Put pages on your reading list with one click and read them in peace. With RSS feeds and AI summaries."
+  },
+  "save": { "message": "Save to Quell Feed" },
+  "remove": { "message": "Remove from Quell Feed" },
+  "open": { "message": "Open Quell Feed" }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@quell-feed/extension",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "The browser extension for Firefox and Chrome: save a page, read the list in a tab.",
+  "scripts": {
+    "build": "npm run build:extension -w @quell-feed/mobile && node scripts/build.mjs",
+    "lint": "npx --yes addons-linter@10.18.0 --self-hosted dist/firefox",
+    "sign": "node scripts/sign.mjs",
+    "test": "vitest run --config vitest.browser.mjs"
+  },
+  "dependencies": {
+    "@quell-feed/core": "*"
+  },
+  "devDependencies": {
+    "vite": "^8.3.6"
+  }
+}

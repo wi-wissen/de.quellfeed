@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon, background: rings on water. The blank path paints the full 108 dp, because launchers shift this layer. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:scaleX="0.667"
+        android:scaleY="0.667">
+        <path
+            android:fillColor="@color/quell_blue"
+            android:fillType="evenOdd"
+            android:pathData="M-512 -512H1536V1536H-512Z"/>
+        <path
+            android:fillColor="@color/quell_ring"
+            android:fillType="evenOdd"
+            android:pathData="M105.6 512A396.8 396.8 0 1 1 899.2 512A396.8 396.8 0 1 1 105.6 512ZM169.6 512A332.8 332.8 0 1 1 835.2 512A332.8 332.8 0 1 1 169.6 512Z"/>
+        <path
+            android:fillColor="@color/quell_ring"
+            android:fillType="evenOdd"
+            android:pathData="M-80 512A582.4 582.4 0 1 1 1084.8 512A582.4 582.4 0 1 1 -80 512ZM22.4 512A480 480 0 1 1 982.4 512A480 480 0 1 1 22.4 512Z"/>
+    </group>
+</vector>
