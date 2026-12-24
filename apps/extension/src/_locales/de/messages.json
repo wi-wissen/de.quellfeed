@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Seiten mit einem Klick auf die Leseliste setzen und in Ruhe lesen. Mit RSS-Feeds und KI-Zusammenfassung."
+  },
+  "save": { "message": "In Quell Feed speichern" },
+  "remove": { "message": "Aus Quell Feed entfernen" },
+  "open": { "message": "Quell Feed öffnen" }
+}

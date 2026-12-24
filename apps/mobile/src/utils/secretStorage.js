@@ -21,6 +21,7 @@ export const SECRET_FIELDS = [
   ['webdav', 'password'],
   ['karakeep', 'apiKey'],
   ['linkwarden', 'apiKey'],
+  ['server', 'refreshToken'],
 ]
 
 const KEY_PREFIX = 'quell.secret.'

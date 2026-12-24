@@ -13,12 +13,18 @@ import {
 } from '../utils/fonts.js'
 import { DEFAULT_AI_SETTINGS, isAiConfigured, quellFilterArticles } from '@quell-feed/core/ai.js'
 import {
-  DEFAULT_WEBDAV_SETTINGS,
   createEmptyTombstones,
   normalizeTombstones,
   addTombstone,
-  syncWithWebdav,
-} from '../utils/sync.js'
+  buildSyncPayload,
+  mergeSyncState,
+} from '@quell-feed/core/syncState.js'
+import { DEFAULT_SERVER_SETTINGS, ServerSession, isServerConnected } from '@quell-feed/core/server.js'
+import { syncWithServer } from '@quell-feed/core/serverSync.js'
+import { DEFAULT_WEBDAV_SETTINGS, syncWithWebdav } from '../utils/sync.js'
+import { getServerSession, setServerSession, useServerSession } from '../utils/serverSession.js'
+import { isWebApp } from '../utils/target.js'
+import { getSystemAccent } from '../utils/systemColor.js'
 import { DEFAULT_PAYWALL_SETTINGS } from '../utils/paywall.js'
 import { DEFAULT_KARAKEEP_SETTINGS, syncWithKarakeep, deleteFromKarakeep } from '../utils/karakeep.js'
 import { DEFAULT_LINKWARDEN_SETTINGS, syncWithLinkwarden, deleteFromLinkwarden } from '../utils/linkwarden.js'
@@ -28,7 +34,7 @@ import {
   normalizeConfigBaseUrl,
 } from '../utils/domainConfig.js'
 import { getFaviconUrl } from '@quell-feed/core/favicon.js'
-import { applyTheme, resolveThemeChoice } from '../utils/theme.js'
+import { applyTheme, resolveThemeChoice, setSystemAccent } from '../utils/theme.js'
 import { mapSettledWithLimit } from '@quell-feed/core/concurrency.js'
 import {
   loadArticles as loadArticleFiles,
@@ -46,6 +52,15 @@ const REFRESH_INTERVAL = 5 * 60 * 1000 // 5 minutes
 // Feeds fetched at once. Enough to keep a refresh quick, few enough not to choke a
 // phone's connection pool (or a slow feed's neighbours).
 const REFRESH_CONCURRENCY = 6
+// How long after the last change the server hears of it. Long enough to swipe through a
+// list with one sync at the end, short enough that the phone knows when you pick it up.
+const SERVER_SYNC_DELAY_MS = 2000
+
+const PREFETCH_CONCURRENCY = 3
+
+let serverSyncTimer = null
+// Addresses tried since the start, so a dead page is not asked for after every sync.
+const prefetched = new Set()
 
 function hostnameOf(url) {
   try {
@@ -86,7 +101,14 @@ export const useQuellStore = defineStore('quell', {
       karakeep: { ...DEFAULT_KARAKEEP_SETTINGS },
       linkwarden: { ...DEFAULT_LINKWARDEN_SETTINGS },
       paywall: { ...DEFAULT_PAYWALL_SETTINGS },
+      server: { ...DEFAULT_SERVER_SETTINGS },
+      // Android: paint in the phone's own accent colour instead of ours.
+      systemColor: false,
     },
+    // { light, dark } where the phone has an accent colour of its own, else null.
+    systemAccent: null,
+    // url -> id of the pages the browser extension has stored on the server.
+    serverSnapshots: new Map(),
     loading: false,
     refreshing: false,
     syncing: false,
@@ -137,8 +159,23 @@ export const useQuellStore = defineStore('quell', {
     linkArticles() {
       return this.articles.filter(a => !a.feedId)
     },
+    /** What the AI functions work with: the user's own key, or the server and its login. */
+    aiSettings() {
+      const { ai, server } = this.settings
+      if (ai.provider !== 'server') return ai
+      if (!isServerConnected(server) || !server.approved || !server.ai) return { provider: 'server' }
+      return {
+        provider: 'server',
+        baseUrl: `${server.baseUrl}/quell/ai`,
+        model: 'server',
+        getApiKey: () => getServerSession().getToken(),
+      }
+    },
     aiReady() {
-      return isAiConfigured(this.settings.ai)
+      return isAiConfigured(this.aiSettings)
+    },
+    serverConnected() {
+      return isServerConnected(this.settings.server)
     },
   },
 
@@ -156,6 +193,7 @@ export const useQuellStore = defineStore('quell', {
      */
     async initLocal() {
       await Promise.all([this.loadFeeds(), this.loadArticles(), this.loadSettings(), this.loadTombstones()])
+      this.systemAccent = await getSystemAccent()
       this.applyTheme()
     },
     async initRemote() {
@@ -170,6 +208,8 @@ export const useQuellStore = defineStore('quell', {
         }
       }
 
+      await this.catchUpWithServer()
+
       await this.refreshIfStale()
     },
 
@@ -180,13 +220,14 @@ export const useQuellStore = defineStore('quell', {
 
       // `ai` and `webdav` are nested, so a plain assign would replace the whole object —
       // a settings blob written by an older version would arrive missing keys.
-      const { ai, webdav, karakeep, linkwarden, paywall, ...flat } = saved
+      const { ai, webdav, karakeep, linkwarden, paywall, server, ...flat } = saved
       Object.assign(this.settings, flat)
       this.settings.ai = { ...DEFAULT_AI_SETTINGS, ...(ai || {}) }
       this.settings.webdav = { ...DEFAULT_WEBDAV_SETTINGS, ...(webdav || {}) }
       this.settings.karakeep = { ...DEFAULT_KARAKEEP_SETTINGS, ...(karakeep || {}) }
       this.settings.linkwarden = { ...DEFAULT_LINKWARDEN_SETTINGS, ...(linkwarden || {}) }
       this.settings.paywall = { ...DEFAULT_PAYWALL_SETTINGS, ...(paywall || {}) }
+      this.settings.server = { ...DEFAULT_SERVER_SETTINGS, ...(server || {}) }
 
       // Passwords and keys come from the secure store (secretStorage.js). A blob written by
       // an older version still has them in the clear: they win once, are moved over, and
@@ -197,6 +238,7 @@ export const useQuellStore = defineStore('quell', {
         if (value) this.settings[section][field] = value
       }
       if (hasPlainSecrets(saved)) await this.saveSettings()
+      useServerSession(this.settings.server)
     },
     async loadTombstones() {
       this.tombstones = normalizeTombstones(await storageGet(TOMBSTONES_KEY))
@@ -289,6 +331,121 @@ export const useQuellStore = defineStore('quell', {
         this.syncing = false
       }
     },
+
+    // ── Quell Feed's own server ───────────────────────────────
+    async setServerSettings(patch) {
+      this.settings.server = { ...this.settings.server, ...patch }
+      useServerSession(this.settings.server)
+      await this.saveSettings()
+    },
+    async connectServer(baseUrl, email, password) {
+      const session = await ServerSession.login(baseUrl, email, password)
+      setServerSession(session)
+      const me = await session.getMe()
+      await this.setServerSettings({ baseUrl, refreshToken: session.refreshToken, lastSync: null, ...me })
+      if (me.approved) await this.syncWithServer()
+      return me
+    },
+    /** Has the operator let us in by now, and is there an AI? */
+    async checkServer() {
+      const me = await getServerSession().getMe()
+      await this.setServerSettings(me)
+      return me
+    },
+    /** Signs out. The library stays on this device and on the server. */
+    async disconnectServer() {
+      clearTimeout(serverSyncTimer)
+      await getServerSession().logout()
+      if (this.settings.ai.provider === 'server') {
+        const { provider, model } = DEFAULT_AI_SETTINGS
+        this.settings.ai = { ...this.settings.ai, provider, model }
+      }
+      this.serverSnapshots = new Map()
+      const { baseUrl, email } = this.settings.server
+      await this.setServerSettings({ ...DEFAULT_SERVER_SETTINGS, baseUrl, email })
+    },
+    async syncWithServer() {
+      if (this.syncing) return { pushed: 0, pulled: 0 }
+      this.syncing = true
+
+      try {
+        const local = () => ({ feeds: this.feeds, articles: this.articles, tombstones: this.tombstones })
+        const options = { keepArticle: this._keepArticlePredicate() }
+        const result = await syncWithServer(local(), getServerSession(), options)
+        this.serverSnapshots = result.snapshots
+
+        // Merged once more into what is here NOW: whoever kept reading during the round
+        // trip must not find their last taps undone.
+        const merged = mergeSyncState(local(), buildSyncPayload(result, options), options)
+        if (merged.changed) {
+          this.feeds = merged.feeds
+          this.articles = merged.articles
+          this.tombstones = merged.tombstones
+          await Promise.all([this.saveFeeds(), this.saveArticles(), this.saveTombstones()])
+        }
+
+        await this.setServerSettings({ lastSync: new Date().toISOString() })
+        // The web app has nothing to read offline for.
+        if (!isWebApp) this._prefetchSaved()
+        return { pushed: result.pushed, pulled: result.pulled }
+      } finally {
+        this.syncing = false
+      }
+    },
+    /** What was saved elsewhere should be readable here without a connection, too. */
+    async _prefetchSaved() {
+      const missing = this.savedArticles.filter(a => !a.cachedHtml && !prefetched.has(a.url))
+      missing.forEach(a => prefetched.add(a.url))
+      await mapSettledWithLimit(missing, PREFETCH_CONCURRENCY, a => this.prefetchArticleHtml(a.id))
+    },
+    /** At start and when the app comes back: am I let in, and what is new? Never throws. */
+    async catchUpWithServer() {
+      if (!this.serverConnected) return
+      try {
+        await this.checkServer()
+        if (this.settings.server.approved) await this.syncWithServer()
+      } catch (e) {
+        console.warn('[store] server sync failed:', e.message)
+      }
+    },
+    /** Called after every change worth carrying over; many in a row become one sync. */
+    _scheduleServerSync() {
+      if (!this.serverConnected || !this.settings.server.approved) return
+      clearTimeout(serverSyncTimer)
+      serverSyncTimer = setTimeout(async () => {
+        if (this.syncing || this.refreshing) return this._scheduleServerSync()
+        try {
+          await this.syncWithServer()
+        } catch (e) {
+          // Offline, most likely. The next change or the next start tries again.
+          console.warn('[store] server sync failed:', e.message)
+        }
+      }, SERVER_SYNC_DELAY_MS)
+    },
+    /** The stored page of an article, as the browser extension saw it, or null. */
+    async _loadSnapshot(url) {
+      const id = this.serverSnapshots.get(url)
+      if (!id) return null
+      try {
+        return await getServerSession().getSnapshot(id)
+      } catch (e) {
+        console.warn('[store] stored page not available:', e.message)
+        return null
+      }
+    },
+    /** An article's text: from the stored page if there is one, otherwise from the web. */
+    async fetchArticle(article, options = {}) {
+      return fetchArticleContent(article.url, this.settings.domainConfigBaseUrl, {
+        page: options.page || (await this._loadSnapshot(article.url)),
+        feedFallback: { title: article.title, description: article.description, url: article.url },
+        forceConfigRefresh: options.forceConfigRefresh,
+      })
+    },
+    async setSystemColor(value) {
+      this.settings.systemColor = Boolean(value)
+      this.applyTheme()
+      await this.saveSettings()
+    },
     async saveSettings() {
       const { settings, secrets } = splitSecrets(this.settings)
       // Secrets first: when the blob is migrated, it must never be written without them
@@ -318,6 +475,7 @@ export const useQuellStore = defineStore('quell', {
       await this.saveSettings()
     },
     applyTheme() {
+      setSystemAccent(this.settings.systemColor ? this.systemAccent : null)
       return applyTheme(this.settings.theme)
     },
 
@@ -358,6 +516,7 @@ export const useQuellStore = defineStore('quell', {
       this.feedItemUrls[feed.id] = newArticles.map(a => a.url)
       this._mergeArticles(newArticles)
       await Promise.all([this.saveArticles(), storageSet(FEED_ITEMS_KEY, this.feedItemUrls)])
+      this._scheduleServerSync()
       return feed
     },
     /**
@@ -375,6 +534,7 @@ export const useQuellStore = defineStore('quell', {
       feed.filterPrompt = value
       feed.updatedAt = new Date().toISOString()
       await this.saveFeeds()
+      this._scheduleServerSync()
     },
     async removeFeed(feedId) {
       const feed = this.getFeedById(feedId)
@@ -403,6 +563,7 @@ export const useQuellStore = defineStore('quell', {
       }
 
       await Promise.all([this.saveFeeds(), this.saveArticles(), this.saveTombstones()])
+      this._scheduleServerSync()
     },
 
     // ── Links (standalone articles, no feed behind them) ───────
@@ -416,7 +577,34 @@ export const useQuellStore = defineStore('quell', {
         if (e instanceof TypeError || e.message === 'empty_url') throw new Error('invalid_url')
         throw e
       }
-
+      return this._addSavedPage(metadata)
+    },
+    /**
+     * Saves a page the browser extension has already read, so nothing has to be fetched.
+     * An article that came through a feed is marked as saved, not added a second time.
+     */
+    async addCapturedPage({ html, ...metadata }) {
+      const known = this.articles.find(a => a.url === metadata.url)
+      if (!known) return this._addSavedPage(metadata, html)
+      if (html) known.cachedHtml = await this._readPage(known, html)
+      if (!known.isSaved || known.isArchived) {
+        known.isSaved = true
+        known.isArchived = false
+        this._touch(known)
+      }
+      await this.saveArticles()
+      if (!known.cachedHtml) this.prefetchArticleHtml(known.id)
+      return known
+    },
+    async _readPage(article, page) {
+      try {
+        return (await this.fetchArticle(article, { page })).html
+      } catch (e) {
+        console.warn('[store] captured page not readable:', e.message)
+        return null
+      }
+    },
+    async _addSavedPage(metadata, page) {
       if (this.articles.some(a => a.url === metadata.url)) throw new Error('already_added')
 
       const article = {
@@ -430,7 +618,9 @@ export const useQuellStore = defineStore('quell', {
         isRead: false,
         isSaved: true,
         publishedAt: metadata.publishedAt || new Date().toISOString(),
-        cachedHtml: null,
+        // Before it is on the list: whoever opens it at once must not get the page as it
+        // looks without a login.
+        cachedHtml: page ? await this._readPage(metadata, page) : null,
         updatedAt: new Date().toISOString(),
       }
 
@@ -439,7 +629,8 @@ export const useQuellStore = defineStore('quell', {
       await this.saveArticles()
       // Not awaited: a share hands back to the previous app immediately; the download
       // finishes in the background (or, failing that, on first open).
-      this.prefetchArticleHtml(article.id)
+      if (!article.cachedHtml) this.prefetchArticleHtml(article.id)
+      this._scheduleServerSync()
       return article
     },
 
@@ -482,6 +673,7 @@ export const useQuellStore = defineStore('quell', {
       if (imported > 0) {
         this.articles.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt))
         await this.saveArticles()
+        this._scheduleServerSync()
       }
 
       return { imported, skipped: entries.length - imported }
@@ -541,6 +733,7 @@ export const useQuellStore = defineStore('quell', {
      */
     _touch(article) {
       article.updatedAt = new Date().toISOString()
+      this._scheduleServerSync()
     },
     async markRead(articleId) {
       const a = this.articles.find(a => a.id === articleId)
@@ -632,6 +825,7 @@ export const useQuellStore = defineStore('quell', {
       this.tombstones = addTombstone(this.tombstones, 'articles', article.url)
 
       await Promise.all([this.saveArticles(), this.saveTombstones()])
+      this._scheduleServerSync()
       await this._propagateDeletion(article.url)
     },
 
@@ -688,9 +882,7 @@ export const useQuellStore = defineStore('quell', {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return
 
       try {
-        const { html, language } = await fetchArticleContent(a.url, this.settings.domainConfigBaseUrl, {
-          feedFallback: { title: a.title, description: a.description, url: a.url },
-        })
+        const { html, language } = await this.fetchArticle(a)
 
         const current = this.articles.find(x => x.id === articleId)
         if (!current || !current.isSaved || current.cachedHtml) return
@@ -802,7 +994,7 @@ export const useQuellStore = defineStore('quell', {
     async _applyQuellFilter(feed, incoming) {
       const prompt = String(feed.filterPrompt || '').trim()
       if (!prompt) return
-      if (!isAiConfigured(this.settings.ai)) return
+      if (!this.aiReady) return
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return
 
       const known = new Set(this.articles.map(a => a.url))
@@ -817,7 +1009,7 @@ export const useQuellStore = defineStore('quell', {
       if (fresh.length === 0) return
 
       try {
-        const indices = await quellFilterArticles(prompt, fresh, this.settings.ai)
+        const indices = await quellFilterArticles(prompt, fresh, this.aiSettings)
         for (const index of indices) {
           if (fresh[index]) fresh[index].isQuelled = true
         }

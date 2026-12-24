@@ -14,7 +14,7 @@
     </f7-block>
 
     <template v-else>
-      <f7-list strong inset dividers form>
+      <f7-list strong inset dividers form @submit.prevent>
         <f7-list-input
           type="url"
           outline

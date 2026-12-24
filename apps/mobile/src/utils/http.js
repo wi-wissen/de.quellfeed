@@ -1,5 +1,8 @@
 import { CapacitorHttp } from '@capacitor/core'
 import { debug } from '@quell-feed/core/log.js'
+import { decodePage } from '@quell-feed/core/page.js'
+import { isExtension, isWebApp } from './target.js'
+import { getServerSession } from './serverSession.js'
 
 // Same-origin dev proxy, served by the Vite middleware in vite.config.mjs.
 // Relative on purpose: it keeps working no matter which port Vite ends up on.
@@ -67,6 +70,10 @@ export async function httpGet(url, extraHeaders = {}) {
     }
   }
 
+  // A website may not read other websites, so the server fetches for it.
+  if (isWebApp) return getServerSession().fetchPage(url, { ...defaultHeaders(), ...extraHeaders })
+  if (isExtension) return fetchInExtension(url, extraHeaders)
+
   debug('[http] GET via network', { url })
   return CapacitorHttp.get({
     url,
@@ -78,4 +85,20 @@ export async function httpGet(url, extraHeaders = {}) {
     connectTimeout: CONNECT_TIMEOUT_MS,
     readTimeout: READ_TIMEOUT_MS,
   })
+}
+
+/** The extension may read other websites itself, once askForWebAccess() was answered. */
+async function fetchInExtension(url, extraHeaders) {
+  const timeout = timeoutSignal(CONNECT_TIMEOUT_MS + READ_TIMEOUT_MS)
+  try {
+    const res = await fetch(url, {
+      headers: { ...defaultHeaders(), ...extraHeaders },
+      credentials: 'omit',
+      signal: timeout.signal,
+    })
+    const data = decodePage(await res.arrayBuffer(), res.headers.get('content-type') || '')
+    return { status: res.status, data }
+  } finally {
+    timeout.clear()
+  }
 }

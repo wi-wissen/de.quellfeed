@@ -192,7 +192,7 @@ import {
 } from '@quell-feed/core/articleText.js'
 import { createSpeechController, isSpeechAvailable } from '../utils/speech.js'
 import { createMediaSession } from '../utils/mediaSession.js'
-import { fetchArticleContent, buildIframeDoc, FEED_FALLBACK_MARKER_CLASS } from '../utils/articleParser.js'
+import { buildIframeDoc, FEED_FALLBACK_MARKER_CLASS } from '../utils/articleParser.js'
 import { getDomainConfig } from '../utils/domainConfig.js'
 import { getHttpTransport } from '../utils/http.js'
 import {
@@ -627,18 +627,9 @@ export default {
           forceRefresh,
           loadingState: this.loadingState,
         })
-        const { html, config, language } = await fetchArticleContent(
-          this.article.url,
-          this.$store.settings.domainConfigBaseUrl,
-          {
-            forceConfigRefresh: forceRefresh,
-            feedFallback: {
-              title: this.article.title,
-              description: this.article.description,
-              url: this.article.url,
-            },
-          },
-        )
+        const { html, config, language } = await this.$store.fetchArticle(this.article, {
+          forceConfigRefresh: forceRefresh,
+        })
         this.articleHtml = html
         this.articleConfig = config
         if (language) {
@@ -1036,7 +1027,7 @@ export default {
       try {
         this.summary = await summarizeArticle(
           { title: this.article.title, text: htmlToText(this.articleHtml) },
-          this.$store.settings.ai,
+          this.$store.aiSettings,
           // The app language — the summary is FOR the reader, whatever the article speaks.
           {
             language: this.uiLanguage,
@@ -1117,13 +1108,13 @@ export default {
         // Title first — it is one small request, and the reader sees the article
         // change language immediately instead of after the first 6k characters.
         if (job.title === null) {
-          job.title = await translateText(this.article.title, this.$store.settings.ai, {
+          job.title = await translateText(this.article.title, this.$store.aiSettings, {
             targetLanguage: target,
           })
           this.translatedTitle = job.title || null
         }
 
-        await translateArticleBlocks(job.blocks, this.$store.settings.ai, {
+        await translateArticleBlocks(job.blocks, this.$store.aiSettings, {
           targetLanguage: target,
           fromChunk: job.done.length,
           onBlockPreview: (index, html) => {

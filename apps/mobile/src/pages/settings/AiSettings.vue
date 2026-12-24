@@ -23,7 +23,7 @@
       ></f7-list-item>
     </f7-list>
 
-    <f7-list strong inset dividers form>
+    <f7-list v-if="!isServer" strong inset dividers form @submit.prevent>
       <!-- Editable for every preset: the presets are a starting point, not a cage. -->
       <f7-list-input
         type="text"
@@ -80,22 +80,23 @@
 
 <script>
 import { hidesTabbar } from '../../utils/tabbar.js'
-import { AI_PRESETS, getAiProvider, getAiPreset, matchPreset } from '@quell-feed/core/ai.js'
+import { AI_PRESETS, SERVER_AI_PRESET, getAiProvider, getAiPreset, matchPreset } from '@quell-feed/core/ai.js'
 
 export default {
   name: 'AiSettings',
 
   mixins: [hidesTabbar],
 
-  data() {
-    return {
-      aiPresets: AI_PRESETS,
-    }
-  },
-
   computed: {
     ai() {
       return this.$store.settings.ai
+    },
+    aiPresets() {
+      const { server } = this.$store.settings
+      return server.ai && server.approved ? [SERVER_AI_PRESET, ...AI_PRESETS] : AI_PRESETS
+    },
+    isServer() {
+      return this.ai.provider === 'server'
     },
     isCustom() {
       return this.ai.provider === 'custom'

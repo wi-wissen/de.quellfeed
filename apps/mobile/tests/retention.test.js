@@ -5,7 +5,7 @@ import {
   retentionCutoff,
   ARTICLE_RETENTION_DAYS,
 } from '@quell-feed/core/retention.js'
-import { mergeSyncState } from '../src/utils/sync.js'
+import { mergeSyncState } from '@quell-feed/core/syncState.js'
 
 const NOW = Date.parse('2026-11-08T12:00:00Z')
 const daysAgo = d => new Date(NOW - d * 864e5).toISOString()

@@ -7,6 +7,9 @@ export default [
   {
     ignores: [
       '**/dist/**',
+      'apps/mobile/dist-web/**',
+      'apps/extension/.build/**',
+      'apps/server/guest/**',
       'apps/mobile/android/**',
       'apps/mobile/ios/**',
       'docs/**',
@@ -40,6 +43,10 @@ export default [
   {
     files: ['**/tests/**', '**/*.config.mjs', '**/scripts/**', '**/capacitor.config.js'],
     languageOptions: { globals: { ...globals.node, ...globals.vitest } },
+  },
+  {
+    files: ['apps/extension/**', 'apps/mobile/src/utils/**'],
+    languageOptions: { globals: globals.webextensions },
   },
   {
     files: ['**/tests/**'],

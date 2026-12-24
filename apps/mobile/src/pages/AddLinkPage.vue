@@ -7,7 +7,7 @@
       <f7-nav-title>{{ $t('addLink.title') }}</f7-nav-title>
     </f7-navbar>
 
-    <f7-list strong inset dividers form>
+    <f7-list strong inset dividers form @submit.prevent="addLink">
       <f7-list-input
         type="url"
         outline
@@ -21,7 +21,6 @@
         autocorrect="off"
         autocapitalize="off"
         @input="url = $event.target.value"
-        @keyup.enter="addLink"
       ></f7-list-input>
     </f7-list>
 
@@ -47,6 +46,7 @@
 </template>
 
 <script>
+import { askForWebAccess } from '../utils/target.js'
 import { f7 } from 'framework7-vue'
 
 export default {
@@ -78,6 +78,7 @@ export default {
     async addLink() {
       const input = this.url.trim()
       if (!input || this.loading) return
+      await askForWebAccess()
 
       this.loading = true
       this.errorMsg = null

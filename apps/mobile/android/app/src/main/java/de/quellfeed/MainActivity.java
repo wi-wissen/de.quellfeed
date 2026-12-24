@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         // plugin registry.
         registerPlugin(ShareIntentPlugin.class);
         registerPlugin(MediaControlPlugin.class);
+        registerPlugin(SystemColorPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

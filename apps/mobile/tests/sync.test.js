@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
   SYNC_VERSION,
   TOMBSTONE_MAX_AGE_MS,
-  DEFAULT_WEBDAV_SETTINGS,
   buildSyncPayload,
   parseSyncPayload,
   serializeSyncPayload,
@@ -10,6 +9,9 @@ import {
   createEmptyTombstones,
   addTombstone,
   pruneTombstones,
+} from '@quell-feed/core/syncState.js'
+import {
+  DEFAULT_WEBDAV_SETTINGS,
   isWebdavConfigured,
   testWebdavConnection,
   syncWithWebdav,

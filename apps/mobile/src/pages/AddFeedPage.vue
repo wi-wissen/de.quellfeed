@@ -7,7 +7,7 @@
       <f7-nav-title>{{ $t('addFeed.title') }}</f7-nav-title>
     </f7-navbar>
 
-    <f7-list strong inset dividers form>
+    <f7-list strong inset dividers form @submit.prevent="searchFeeds">
       <f7-list-input
         type="url"
         outline
@@ -21,7 +21,6 @@
         autocorrect="off"
         autocapitalize="off"
         @input="onUrlInput"
-        @keyup.enter="searchFeeds"
       ></f7-list-input>
     </f7-list>
 
@@ -65,6 +64,7 @@
 </template>
 
 <script>
+import { askForWebAccess } from '../utils/target.js'
 import { f7 } from 'framework7-vue'
 import { discoverFeeds } from '../utils/feedParser.js'
 
@@ -114,6 +114,7 @@ export default {
     async searchFeeds() {
       const input = this.url.trim()
       if (!input || this.loading) return
+      await askForWebAccess()
 
       this.loading = true
       this.errorMsg = null

@@ -16,3 +16,13 @@ export const SYNC_ERROR_KEYS = {
   request_failed: 'requestFailed',
   aborted: 'aborted',
 }
+
+/** What only Quell Feed's own server can say (server.js). */
+export const SERVER_ERROR_KEYS = {
+  ...SYNC_ERROR_KEYS,
+  not_approved: 'notApproved',
+  library_full: 'libraryFull',
+  not_quell_feed: 'notQuellFeed',
+  password_rejected: 'passwordRejected',
+  mail_failed: 'mailFailed',
+}

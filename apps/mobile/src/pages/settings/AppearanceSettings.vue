@@ -21,6 +21,20 @@
       ></f7-list-item>
     </f7-list>
 
+    <template v-if="$store.systemAccent">
+      <f7-list strong inset dividers>
+        <f7-list-item :title="$t('settings.systemColor')">
+          <template #after>
+            <f7-toggle
+              :checked="$store.settings.systemColor"
+              @change="$store.setSystemColor($event.target.checked)"
+            ></f7-toggle>
+          </template>
+        </f7-list-item>
+      </f7-list>
+      <f7-block-footer>{{ $t('settings.systemColorHint') }}</f7-block-footer>
+    </template>
+
     <!-- Every font renders in itself — a name set in the system font tells you
          nothing about what you are picking. -->
     <f7-block-title>{{ $t('settings.readingFont') }}</f7-block-title>

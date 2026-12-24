@@ -129,12 +129,27 @@ export function resolveThemeChoice(choice = 'system') {
   return 'light'
 }
 
+// The accent the phone's owner has chosen for the whole system, as { light, dark } hex
+// colours, or null for our own. See systemColor.js.
+let systemAccent = null
+
+export function setSystemAccent(accent) {
+  systemAccent = accent || null
+}
+
+function withSystemAccent(palette) {
+  const accent = systemAccent?.[palette['color-scheme']]
+  if (!/^#[0-9a-f]{6}$/i.test(accent || '')) return palette
+  const rgb = [1, 3, 5].map(i => parseInt(accent.slice(i, i + 2), 16)).join(', ')
+  return { ...palette, 'q-accent': accent, 'q-accent-rgb': rgb }
+}
+
 export function getThemeState(choice = 'system') {
   const resolved = resolveThemeChoice(choice)
   return {
     choice,
     resolved,
-    palette: THEME_PALETTES[resolved] || THEME_PALETTES.light,
+    palette: withSystemAccent(THEME_PALETTES[resolved] || THEME_PALETTES.light),
   }
 }
 

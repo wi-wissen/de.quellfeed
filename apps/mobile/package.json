@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:web": "vite build --mode web --outDir dist-web",
+    "build:extension": "vite build --mode extension --outDir ../extension/.build/app --emptyOutDir",
     "preview": "vite preview",
     "sync": "vite build && cap sync",
     "test": "vitest"

@@ -8,6 +8,7 @@ import AppearanceSettings from './pages/settings/AppearanceSettings.vue'
 import FeedSettings from './pages/settings/FeedSettings.vue'
 import FeedDetailPage from './pages/settings/FeedDetailPage.vue'
 import SyncSettings from './pages/settings/SyncSettings.vue'
+import ServerSettings from './pages/settings/ServerSettings.vue'
 import WebdavSettings from './pages/settings/WebdavSettings.vue'
 import KarakeepSettings from './pages/settings/KarakeepSettings.vue'
 import LinkwardenSettings from './pages/settings/LinkwardenSettings.vue'
@@ -28,6 +29,7 @@ export default [
   { path: '/settings/feeds/', component: FeedSettings },
   { path: '/settings/feeds/:feedId/', component: FeedDetailPage },
   { path: '/settings/sync/', component: SyncSettings },
+  { path: '/settings/sync/server/', component: ServerSettings },
   { path: '/settings/sync/webdav/', component: WebdavSettings },
   { path: '/settings/sync/karakeep/', component: KarakeepSettings },
   { path: '/settings/sync/linkwarden/', component: LinkwardenSettings },

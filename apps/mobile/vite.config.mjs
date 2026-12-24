@@ -144,8 +144,30 @@ function devConfigs() {
   }
 }
 
+/**
+ * The web app shows other people's articles on the address that also holds the login. They are
+ * sanitized and sit in a sandboxed frame; this is the lock behind that door. (The extension
+ * has the same rule in its manifest, the native apps are not reachable from the web.) No rule
+ * for `base-uri`: it would also hold for the pages articleParser.js reads, and break their
+ * relative image addresses.
+ */
+function webAppCsp() {
+  const rules = "script-src 'self'; object-src 'none'; form-action 'self'"
+  return {
+    name: 'quell-web-csp',
+    apply: (_, { mode }) => mode === 'web',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', 'content': rules },
+        injectTo: 'head-prepend',
+      },
+    ],
+  }
+}
+
 export default defineConfig({
-  plugins: [vue(), devProxy(), devConfigs()],
+  plugins: [vue(), devProxy(), devConfigs(), webAppCsp()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },

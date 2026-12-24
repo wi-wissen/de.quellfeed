@@ -123,7 +123,7 @@ export default {
     sections: {
       appearance: { title: 'Darstellung', subtitle: 'Farbschema, Schrift, Größe, Lesebreite' },
       feeds: { title: 'Feeds', subtitle: 'Abonnierte Feeds verwalten' },
-      sync: { title: 'Synchronisieren', subtitle: 'WebDAV, KaraKeep, Linkwarden' },
+      sync: { title: 'Synchronisieren', subtitle: 'Quell Feed Server, WebDAV, KaraKeep, Linkwarden' },
       paywall: { title: 'Angemeldete Seiten', subtitle: 'Artikel hinter deinem eigenen Abo lesen' },
       ai: { title: 'KI', subtitle: 'Zusammenfassen, Übersetzen, Filter' },
       data: { title: 'Import & Export', subtitle: 'OPML für Feeds, Lesezeichen für Artikel' },
@@ -140,6 +140,9 @@ export default {
       sepia: 'Sepia',
       slate: 'Grau',
     },
+    systemColor: 'Farbe des Systems',
+    systemColorHint:
+      'Nimmt den Farbton, den Android aus deinem Hintergrundbild ableitet, statt unseres Blaus.',
     readingFont: 'Schriftart',
     readingFontSize: 'Schriftgröße',
     readingFontSizeHint:
@@ -156,6 +159,11 @@ export default {
       on: 'An',
       difference:
         'WebDAV gleicht Feeds und Artikel in beide Richtungen ab, inklusive Löschungen. KaraKeep und Linkwarden sind Lesezeichen-Dienste: dort liegt die Wahrheit auf dem Server, es werden nur die gespeicherten Artikel abgeglichen — und Feeds gar nicht.',
+      server: {
+        title: 'Quell Feed Server',
+        subtitle:
+          'Alles auf allen Geräten: Feeds, Artikel, Gelesen-Status und Löschungen, dazu die Seiten aus dem Browser-Plugin.',
+      },
       webdav: {
         title: 'WebDAV',
         subtitle:
@@ -170,6 +178,53 @@ export default {
         title: 'Linkwarden',
         subtitle:
           'Dein eigener Linkwarden-Server — nur die gespeicherten Artikel; das Archiv wird als zweite Collection abgebildet, Erscheinungsdatum und Gelesen-Status kann er nicht speichern.',
+      },
+    },
+    server: {
+      title: 'Quell Feed Server',
+      hint: 'Feeds, Leseliste und Gelesen-Status sind auf allen Geräten gleich, auch auf der Webseite des Servers und im Browser-Plugin. Den Server betreibst du selbst oder jemand, dem du vertraust.',
+      hintWeb: 'Melde dich an, um deine Feeds und deine Leseliste zu sehen.',
+      baseUrl: 'Adresse des Servers',
+      baseUrlPlaceholder: 'https://quell.example.de',
+      email: 'E-Mail',
+      password: 'Passwort',
+      signIn: 'Anmelden',
+      signUp: 'Konto anlegen',
+      forgot: 'Passwort vergessen',
+      signedIn: 'Angemeldet.',
+      confirmMail: 'Wir haben dir eine E-Mail geschickt. Öffne den Link darin und melde dich dann hier an.',
+      confirmed: 'Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden.',
+      resetMail: 'Falls es ein Konto mit dieser Adresse gibt, ist eine E-Mail mit einem Link unterwegs.',
+      closed: 'Dieser Server nimmt keine neuen Konten an. Frag die Person, die ihn betreibt.',
+      waiting: 'Dein Konto wartet auf Freigabe. Sobald der Betreiber es freigibt, beginnt der Abgleich.',
+      waitingShort: 'Dein Konto wartet noch auf Freigabe.',
+      checkAgain: 'Erneut prüfen',
+      account: 'Konto',
+      address: 'Server',
+      useAi: 'KI des Servers nutzen',
+      connectedHint: 'Änderungen gehen von selbst an den Server.',
+      syncNow: 'Jetzt abgleichen',
+      signOut: 'Abmelden',
+      lastSync: 'Zuletzt abgeglichen',
+      never: 'Noch nie',
+      done: 'Abgeglichen: {pushed} hoch, {pulled} runter.',
+      errors: {
+        unauthorized: 'E-Mail oder Passwort stimmt nicht, oder die Adresse ist noch nicht bestätigt.',
+        forbidden: 'Der Server lehnt das ab.',
+        notFound: 'Der Server kennt diese Funktion nicht. Ist er aktuell?',
+        conflict: 'Mehrere Geräte haben gleichzeitig geschrieben. Versuch es nochmal.',
+        rateLimited: 'Zu viele Anfragen. Bitte warte kurz.',
+        aborted: 'Abgebrochen.',
+        serverError: 'Der Server hat einen Fehler gemeldet.',
+        networkError: 'Server nicht erreichbar.',
+        invalidPayload: 'Der Server hat etwas Unerwartetes geantwortet.',
+        requestFailed: 'Anfrage fehlgeschlagen.',
+        notConfigured: 'Bitte melde dich zuerst an.',
+        notApproved: 'Dein Konto ist noch nicht freigegeben.',
+        libraryFull: 'Deine Bibliothek auf dem Server ist voll.',
+        notQuellFeed: 'Unter dieser Adresse läuft kein Quell Feed Server.',
+        passwordRejected: 'Das Passwort ist zu kurz oder die E-Mail-Adresse stimmt nicht.',
+        mailFailed: 'Der Server konnte keine E-Mail verschicken.',
       },
     },
     karakeep: {
@@ -344,6 +399,10 @@ export default {
         custom: 'Eigener Endpunkt',
       },
       presets: {
+        server: {
+          title: 'Dein Quell Feed Server',
+          subtitle: 'Kein eigener Key nötig. Der Betreiber stellt die KI.',
+        },
         'openrouter-deepseek': {
           title: 'OpenRouter · DeepSeek V4 Flash',
           subtitle: 'Schnell und sehr günstig — rund 8 Cent pro Million Token.',

@@ -183,12 +183,12 @@ export function safeImageUrl(value) {
   }
 }
 
+/**
+ * `options.page`: the page's HTML, if someone has it already. The browser extension saves
+ * what its user saw, which may be more than a fetch without their login would return.
+ */
 export async function fetchArticleContent(url, configBaseUrl = '', options = {}) {
-  const res = await httpGet(url)
-  if (res.status !== 200) throw new Error(`HTTP ${res.status}`)
-
-  const domParser = new DOMParser()
-  const doc = domParser.parseFromString(res.data, 'text/html')
+  const doc = new DOMParser().parseFromString(options.page || (await fetchPage(url)), 'text/html')
 
   // The page just told us where its icon lives. Taking it now means the feed list never
   // has to fetch anything of its own to find one.
@@ -246,6 +246,12 @@ export async function fetchArticleContent(url, configBaseUrl = '', options = {})
         doc.querySelector('meta[http-equiv="content-language" i]')?.getAttribute('content'),
     ),
   }
+}
+
+async function fetchPage(url) {
+  const res = await httpGet(url)
+  if (res.status !== 200) throw new Error(`HTTP ${res.status}`)
+  return res.data
 }
 
 export async function fetchArticleHtml(url, configBaseUrl = '', options = {}) {

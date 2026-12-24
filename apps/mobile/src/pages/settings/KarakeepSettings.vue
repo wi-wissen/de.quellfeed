@@ -19,7 +19,7 @@
       {{ $t('settings.karakeep.noReadState') }}
     </f7-block-header>
 
-    <f7-list strong inset dividers form>
+    <f7-list strong inset dividers form @submit.prevent>
       <f7-list-input
         type="url"
         outline

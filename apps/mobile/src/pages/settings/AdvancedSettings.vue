@@ -8,7 +8,7 @@
     </f7-navbar>
 
     <f7-block-title>{{ $t('settings.domainConfigs') }}</f7-block-title>
-    <f7-list strong inset dividers form>
+    <f7-list strong inset dividers form @submit.prevent>
       <f7-list-input
         type="url"
         outline

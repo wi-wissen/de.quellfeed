@@ -42,6 +42,7 @@ import { consumePendingShares, listenForSharedLinks } from './utils/shareTarget.
 import { parseSetupLink, describeSetupConfig } from '@quell-feed/core/setupLink.js'
 import { storageGet, storageSet } from './utils/storage.js'
 import { listSearch } from './utils/listSearch.js'
+import { isExtension, isWebApp } from './utils/target.js'
 
 // Which tab was open when the app was last used — per device, hence plain storage and
 // not a synced setting: the tablet on the sofa and the phone on the train are in
@@ -49,6 +50,8 @@ import { listSearch } from './utils/listSearch.js'
 const LAST_TAB_KEY = 'quell:lastTab'
 // Settings is a tab too, but nobody wants the app to open there.
 const TAB_IDS = ['view-saved', 'view-feed']
+// Coming back to the app asks the server what is new, but not at every glance.
+const CATCH_UP_AFTER_MS = 60 * 1000
 
 export default {
   name: 'App',
@@ -74,6 +77,7 @@ export default {
       appStateListener: null,
       appUrlListener: null,
       onTabShow: null,
+      stopExtensionBridge: null,
     }
   },
 
@@ -92,7 +96,13 @@ export default {
     } finally {
       this.hideSplashScreen()
     }
+    if (isWebApp) this.welcomeToWebApp()
+    if (isExtension) {
+      const { startExtensionBridge } = await import('./utils/extensionBridge.js')
+      this.stopExtensionBridge = await startExtensionBridge(this.$store)
+    }
     await this.$store.initRemote()
+    document.addEventListener('visibilitychange', this.onVisibilityChange)
 
     this.colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)')
     this.colorSchemeQuery.addEventListener('change', this.onSystemThemeChange)
@@ -122,6 +132,8 @@ export default {
     this.backButtonListener?.remove()
     this.appStateListener?.remove()
     this.appUrlListener?.remove()
+    this.stopExtensionBridge?.()
+    document.removeEventListener('visibilitychange', this.onVisibilityChange)
     if (this.onTabShow) f7.off('tabShow', this.onTabShow)
   },
 
@@ -176,6 +188,26 @@ export default {
           }
         })
       })
+    },
+
+    /**
+     * On a Quell Feed server the app is of no use without an account, so it opens on the
+     * login. The link in the confirmation mail ends here as well (server.js, `register`).
+     */
+    welcomeToWebApp() {
+      if (window.location.pathname === '/confirmed') {
+        window.history.replaceState(null, '', '/')
+        f7.toast.show({ text: this.$t('settings.server.confirmed'), closeTimeout: 5000 })
+      }
+      if (this.$store.serverConnected) return
+      f7.tab.show('#view-settings', false)
+      f7.views.get('#view-settings').router.navigate('/settings/sync/server/', { animate: false })
+    },
+
+    onVisibilityChange() {
+      if (document.visibilityState !== 'visible') return
+      const { lastSync } = this.$store.settings.server
+      if (Date.now() - new Date(lastSync || 0).getTime() > CATCH_UP_AFTER_MS) this.$store.catchUpWithServer()
     },
 
     onSystemThemeChange() {

@@ -122,7 +122,7 @@ export default {
     sections: {
       appearance: { title: 'Appearance', subtitle: 'Theme, font, size, line width' },
       feeds: { title: 'Feeds', subtitle: 'Manage your subscriptions' },
-      sync: { title: 'Sync', subtitle: 'WebDAV, KaraKeep, Linkwarden' },
+      sync: { title: 'Sync', subtitle: 'Quell Feed server, WebDAV, KaraKeep, Linkwarden' },
       paywall: { title: 'Logged-in sites', subtitle: 'Read articles behind your own subscription' },
       ai: { title: 'AI', subtitle: 'Summaries, translation, filter' },
       data: { title: 'Import & export', subtitle: 'OPML for feeds, bookmarks for articles' },
@@ -139,6 +139,8 @@ export default {
       sepia: 'Sepia',
       slate: 'Gray',
     },
+    systemColor: 'System colour',
+    systemColorHint: 'Uses the tone Android takes from your wallpaper instead of our blue.',
     readingFont: 'Font',
     readingFontSize: 'Font size',
     readingFontSizeHint:
@@ -155,6 +157,11 @@ export default {
       on: 'On',
       difference:
         'WebDAV syncs feeds and articles in both directions, deletions included. KaraKeep and Linkwarden are bookmark services: the server holds the truth there, only saved articles are synced — and feeds not at all.',
+      server: {
+        title: 'Quell Feed server',
+        subtitle:
+          'Everything on every device: feeds, articles, read state and deletions, plus the pages saved with the browser extension.',
+      },
       webdav: {
         title: 'WebDAV',
         subtitle:
@@ -169,6 +176,53 @@ export default {
         title: 'Linkwarden',
         subtitle:
           'Your own Linkwarden server — saved articles only; the archive is mirrored as a second collection, and it can store neither the publication date nor the read state.',
+      },
+    },
+    server: {
+      title: 'Quell Feed server',
+      hint: "Feeds, reading list and read state are the same on every device, including the server's website and the browser extension. You run the server yourself, or someone you trust does.",
+      hintWeb: 'Sign in to see your feeds and your reading list.',
+      baseUrl: 'Server address',
+      baseUrlPlaceholder: 'https://quell.example.com',
+      email: 'Email',
+      password: 'Password',
+      signIn: 'Sign in',
+      signUp: 'Create account',
+      forgot: 'Forgot password',
+      signedIn: 'Signed in.',
+      confirmMail: 'We have sent you an email. Open the link in it, then sign in here.',
+      confirmed: 'Your email address is confirmed. You can sign in now.',
+      resetMail: 'If there is an account with this address, an email with a link is on its way.',
+      closed: 'This server does not take new accounts. Ask the person who runs it.',
+      waiting: 'Your account is waiting for approval. Syncing starts as soon as the operator approves it.',
+      waitingShort: 'Your account is still waiting for approval.',
+      checkAgain: 'Check again',
+      account: 'Account',
+      address: 'Server',
+      useAi: "Use the server's AI",
+      connectedHint: 'Changes go to the server by themselves.',
+      syncNow: 'Sync now',
+      signOut: 'Sign out',
+      lastSync: 'Last sync',
+      never: 'Never',
+      done: 'Synced: {pushed} up, {pulled} down.',
+      errors: {
+        unauthorized: 'Email or password is wrong, or the address is not confirmed yet.',
+        forbidden: 'The server does not allow this.',
+        notFound: 'The server does not know this function. Is it up to date?',
+        conflict: 'Several devices were writing at once. Please try again.',
+        rateLimited: 'Too many requests. Please wait a moment.',
+        aborted: 'Cancelled.',
+        serverError: 'The server reported an error.',
+        networkError: 'Server not reachable.',
+        invalidPayload: 'The server sent an unexpected answer.',
+        requestFailed: 'Request failed.',
+        notConfigured: 'Please sign in first.',
+        notApproved: 'Your account has not been approved yet.',
+        libraryFull: 'Your library on the server is full.',
+        notQuellFeed: 'There is no Quell Feed server at this address.',
+        passwordRejected: 'The password is too short or the email address is not valid.',
+        mailFailed: 'The server could not send an email.',
       },
     },
     karakeep: {
@@ -337,6 +391,10 @@ export default {
         custom: 'Custom endpoint',
       },
       presets: {
+        server: {
+          title: 'Your Quell Feed server',
+          subtitle: 'No key of your own needed. The operator provides the AI.',
+        },
         'openrouter-deepseek': {
           title: 'OpenRouter · DeepSeek V4 Flash',
           subtitle: 'Fast and very cheap — about 8 cents per million tokens.',

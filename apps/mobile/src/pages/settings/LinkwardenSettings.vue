@@ -21,7 +21,7 @@
       <p>{{ $t('settings.linkwarden.cloudPlan') }}</p>
     </f7-block-header>
 
-    <f7-list strong inset dividers form>
+    <f7-list strong inset dividers form @submit.prevent>
       <f7-list-input
         type="url"
         outline

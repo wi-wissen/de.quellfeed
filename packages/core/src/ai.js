@@ -103,6 +103,9 @@ export const AI_PRESETS = [
   },
 ]
 
+/** Offered only while signed in to a Quell Feed server that brings an AI of its own. */
+export const SERVER_AI_PRESET = { id: 'server', provider: 'server', model: 'server' }
+
 export const DEFAULT_AI_SETTINGS = {
   provider: 'openrouter',
   baseUrl: '',
@@ -115,7 +118,7 @@ export function getAiProvider(providerId) {
 }
 
 export function getAiPreset(presetId) {
-  return AI_PRESETS.find(p => p.id === presetId) || null
+  return [...AI_PRESETS, SERVER_AI_PRESET].find(p => p.id === presetId) || null
 }
 
 /**
@@ -126,7 +129,7 @@ export function getAiPreset(presetId) {
  */
 export function matchPreset(settings) {
   const s = settings?.ai ? settings.ai : settings || {}
-  if (s.provider === 'custom') return 'custom'
+  if (s.provider === 'custom' || s.provider === 'server') return s.provider
 
   const hit = AI_PRESETS.find(p => p.provider === s.provider && p.model === s.model)
   return hit ? hit.id : null
@@ -171,6 +174,9 @@ export function resolveAiConfig(settings) {
     provider,
     baseUrl,
     apiKey: String(s.apiKey || '').trim(),
+    // For endpoints whose key changes by itself: Quell Feed's own server takes the login's
+    // short-lived token (see `aiSettings` in the store).
+    getApiKey: typeof s.getApiKey === 'function' ? s.getApiKey : null,
     model,
   }
 
@@ -192,8 +198,8 @@ export function resolveAiConfig(settings) {
  * any dummy string, so demanding one costs nothing and catches the real mistake.
  */
 export function isAiConfigured(settings) {
-  const { apiKey, baseUrl, model } = resolveAiConfig(settings)
-  return Boolean(apiKey && baseUrl && model)
+  const { apiKey, getApiKey, baseUrl, model } = resolveAiConfig(settings)
+  return Boolean((apiKey || getApiKey) && baseUrl && model)
 }
 
 // ── Language ────────────────────────────────────────────────────────────────
@@ -229,10 +235,11 @@ export function truncateForPrompt(text = '', limit = MAX_ARTICLE_CHARS) {
 
 // ── Requests ────────────────────────────────────────────────────────────────
 
-function buildHeaders(config) {
+async function buildHeaders(config) {
+  const apiKey = config.getApiKey ? await config.getApiKey() : config.apiKey
   const headers = {
     'Content-Type': 'application/json',
-    'Authorization': `Bearer ${config.apiKey}`,
+    'Authorization': `Bearer ${apiKey}`,
   }
 
   // Optional per OpenRouter's docs, but they are what makes the app show up in
@@ -337,7 +344,7 @@ export async function chatCompletion(messages, settings, options = {}) {
   try {
     res = await fetch(url, {
       method: 'POST',
-      headers: buildHeaders(config),
+      headers: await buildHeaders(config),
       body: JSON.stringify(buildRequestBody(config, model, messages, options, false)),
       signal: options.signal,
     })
@@ -447,7 +454,7 @@ async function requestCompletionStream(fetchFn, messages, settings, options = {}
   try {
     res = await fetchFn(url, {
       method: 'POST',
-      headers: buildHeaders(config),
+      headers: await buildHeaders(config),
       body: JSON.stringify(buildRequestBody(config, model, messages, options, true)),
       signal: options.signal,
     })

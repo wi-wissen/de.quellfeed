@@ -12,7 +12,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Painted before the bundle loads: the WebView must never flash white in front
          of a dark-themed app. The system scheme is the guess, the last applied theme
-         (written by applyTheme into localStorage) is the truth. -->
+         (startup.js; written by applyTheme into localStorage) is the truth. -->
     <style>
       /* Only html: the body keeps its transparent default, so this one value is the
          canvas colour no matter how tall the body is at any point during startup. */
@@ -25,12 +25,7 @@
         }
       }
     </style>
-    <script>
-      try {
-        var quellLastBg = localStorage.getItem('quell:lastBg')
-        if (quellLastBg) document.documentElement.style.background = quellLastBg
-      } catch (e) {}
-    </script>
+    <script src="/startup.js"></script>
   </head>
   <body>
     <div id="app"></div>
