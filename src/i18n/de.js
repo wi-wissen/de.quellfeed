@@ -276,13 +276,13 @@ export default {
         aborted: 'Abgebrochen.',
         serverError: 'Der Server hat einen Fehler gemeldet.',
         networkError: 'Server nicht erreichbar.',
-        invalidPayload: 'Die Datei auf dem Server ist beschädigt oder stammt nicht von Quell Feed.',
+        invalidPayload: 'Die Datei auf dem Server ist beschädigt oder stammt nicht von Quellfeed.',
         requestFailed: 'Anfrage fehlgeschlagen.',
         notConfigured: 'Bitte zuerst Server, Benutzername und Passwort eintragen.',
       },
     },
     paywall: {
-      hint: 'Hast du ein Abo bei einer Zeitung? Melde dich hier einmal an, dann liest Quell Feed die Artikel im Volltext statt der Anreißer. Die Anmeldung läuft direkt auf der Seite der Zeitung — wir sehen dein Passwort nie und es verlässt dein Gerät nicht.',
+      hint: 'Hast du ein Abo bei einer Zeitung? Melde dich hier einmal an, dann liest Quellfeed die Artikel im Volltext statt der Anreißer. Die Anmeldung läuft direkt auf der Seite der Zeitung — wir sehen dein Passwort nie und es verlässt dein Gerät nicht.',
       loginUrl: 'Login-Adresse der Zeitung',
       loginUrlPlaceholder: 'https://www.spektrum.de/login',
       add: 'Seite hinzufügen und anmelden',
@@ -375,7 +375,7 @@ export default {
       baseUrlPlaceholder: 'https://localhost:11434/v1',
       apiKey: 'API-Key',
       apiKeyPlaceholder: 'sk-…',
-      hint: 'Dein Key bleibt auf dem Gerät und geht nur an den gewählten Anbieter. Quell Feed hat kein Backend — es gibt niemanden, der ihn sonst sehen könnte.',
+      hint: 'Dein Key bleibt auf dem Gerät und geht nur an den gewählten Anbieter. Quellfeed hat kein Backend — es gibt niemanden, der ihn sonst sehen könnte.',
       notConfigured: 'Kein API-Key hinterlegt.',
       notes: {
         freeRouter:

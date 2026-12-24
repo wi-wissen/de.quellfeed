@@ -61,7 +61,7 @@ export default {
         { id: 'view-settings', icon: 'options', label: 'nav.settings' },
       ],
       f7params: {
-        name: 'Quell Feed',
+        name: 'Quellfeed',
         theme: 'auto',
         routes,
         // Long-pressing a list item opens its quick actions. Off by default in Framework7,

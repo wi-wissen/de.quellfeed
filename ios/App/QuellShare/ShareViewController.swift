@@ -1,7 +1,7 @@
 import UIKit
 
 /**
- * The iOS share sheet entry for Quell Feed — the counterpart of
+ * The iOS share sheet entry for Quellfeed — the counterpart of
  * android/app/src/main/java/de/quellfeed/ShareActivity.java, and like it built around
  * one idea: sharing an ARTICLE must not drag the whole app onto the screen.
  *

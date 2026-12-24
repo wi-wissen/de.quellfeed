@@ -19,7 +19,7 @@
     </f7-list>
 
     <f7-block-footer class="settings-about">
-      <strong>Quell Feed</strong> · {{ appVersion }}<br />
+      <strong>Quellfeed</strong> · {{ appVersion }}<br />
       {{ $t('settings.tagline') }}
     </f7-block-footer>
   </f7-page>

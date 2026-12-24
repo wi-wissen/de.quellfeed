@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Quell Feed</string>
-    <string name="title_activity_main">Quell Feed</string>
+    <string name="app_name">Quellfeed</string>
+    <string name="title_activity_main">Quellfeed</string>
     <string name="package_name">de.quellfeed</string>
     <string name="custom_url_scheme">de.quellfeed</string>
     <!-- ShareActivity's toasts — native, because the WebView never starts for a share. -->

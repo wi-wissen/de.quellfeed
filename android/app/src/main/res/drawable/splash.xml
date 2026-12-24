@@ -6,11 +6,11 @@
   ships.
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/ic_launcher_background"/>
+    <item android:drawable="@color/quell_paper"/>
     <!-- Sized, because a vector without bounds stretches to fill the window — the Q would
          cover the entire screen. -->
     <item
-        android:drawable="@drawable/ic_launcher_foreground"
+        android:drawable="@drawable/quell_glyph"
         android:width="192dp"
         android:height="192dp"
         android:gravity="center"/>

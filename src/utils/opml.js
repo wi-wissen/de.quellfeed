@@ -9,7 +9,7 @@ export function exportOpml(feeds) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <opml version="2.0">
   <head>
-    <title>Quell Feeds</title>
+    <title>Quellfeed</title>
     <dateCreated>${new Date().toUTCString()}</dateCreated>
   </head>
   <body>

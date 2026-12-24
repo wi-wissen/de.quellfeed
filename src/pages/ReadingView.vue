@@ -241,9 +241,9 @@ const SPEECH_CSS = `
   body.q-speech-on [data-q-speech] { cursor: pointer; }
   .q-speech-current {
     background: rgba(128, 128, 128, 0.18);
-    background: color-mix(in srgb, var(--q-accent, #0e6b63) 15%, transparent);
+    background: color-mix(in srgb, var(--q-accent, #1f4f8f) 15%, transparent);
     box-shadow: 0 0 0 0.3em rgba(128, 128, 128, 0.18);
-    box-shadow: 0 0 0 0.3em color-mix(in srgb, var(--q-accent, #0e6b63) 15%, transparent);
+    box-shadow: 0 0 0 0.3em color-mix(in srgb, var(--q-accent, #1f4f8f) 15%, transparent);
   }
 `
 

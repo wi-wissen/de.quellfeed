@@ -1,19 +1,18 @@
-# Quell Feed – Branding (Lora Q)
+# Quellfeed – Branding ("Zeile im Ring")
 
-Master files for the app icons and favicons. Everything derived (PNGs in
-`public/`, Android `res/` icons, iOS asset catalog) is exported from these SVGs.
+The mark is a Q: rings on water, cut open where the tail lies in them as a line of text.
+These SVGs are the masters; every other icon in the repository is exported from them.
 
 | File | Purpose |
 | --- | --- |
-| `quell-glyph-royal.svg` / `quell-glyph-ink.svg` | Bare Q glyph, no background |
-| `quell-icon-royal.svg` / `quell-icon-ink.svg` | App icon with background (Android / web) |
-| `quell-icon-royal-ios.svg` / `quell-icon-ink-ios.svg` | 1024 px, square corners — Apple applies the rounding itself |
-| `AppIcon-royal-1024.png` | Rendered iOS icon (App Store Connect / Xcode) |
-| `quell-monochrome-materialyou.svg` | Monochrome layer for Android themed icons (`<monochrome>` in the adaptive icon) |
-| `quell-favicon-dark.svg` | White Q on transparent, for dark browser toolbars |
-| `quell-favicon-auto.svg` | Favicon that switches via `prefers-color-scheme` (`<link rel="icon" href="..." type="image/svg+xml">`) |
+| `quellfeed-icon.svg` | App icon, square — iOS and `apple-touch-icon` round it themselves |
+| `quellfeed-icon-rounded.svg` | The same with rounded corners, for the web |
+| `quellfeed-icon-dark.svg` | App icon on a dark background |
+| `quellfeed-glyph.svg` | The bare Q in `currentColor` ("saved" in the browser extension) |
+| `quellfeed-glyph-outline.svg` | Its outline on a 16 px grid ("not saved") |
+| `quellfeed-favicon.svg` | The bare Q, follows `prefers-color-scheme` |
 
-Colors: Royal `#1D3D8F` | Ink `#0A0A0A`
+Colours: blue `#1F4F8F` (rings `#2C5EA1`), on dark `#8DB8F5`, ink `#17181A`, paper `#FDFCF9`.
 
-The Q is set in Lora (SIL Open Font License), embedded as a path — no font
-installation needed to edit the SVGs.
+On Android the mark lives as vectors in `res/drawable/` (`ic_launcher_*`, `quell_glyph`):
+same paths, scaled to two thirds because the launcher only shows the inner 72 of 108 dp.

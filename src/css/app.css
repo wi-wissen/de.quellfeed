@@ -5,18 +5,20 @@
    missing from a palette keeps the *previous* theme's value when the theme changes.
    tests/theme.test.js enforces the parity. */
 :root {
-  --q-accent: #0e6b63;
-  --q-accent-rgb: 14, 107, 99;
+  --q-accent: #1f4f8f;
+  --q-accent-rgb: 31, 79, 143;
   --q-on-accent: #ffffff;
+  --q-fill: #17181a;
+  --q-on-fill: #ffffff;
   --q-text: #101113;
   --q-text-muted: #63656b;
-  --q-bg: #ffffff;
-  --q-surface: #f1f1f3;
+  --q-bg: #fdfcf9;
+  --q-surface: #f3f1ec;
   --q-surface-elevated: #ffffff;
-  --q-border: #e6e6e9;
-  --q-bar-bg: #ffffff;
-  --q-bar-border: #e6e6e9;
-  --q-input-bg: #f1f1f3;
+  --q-border: #e9e6df;
+  --q-bar-bg: #fdfcf9;
+  --q-bar-border: #e9e6df;
+  --q-input-bg: #f3f1ec;
   --q-shadow: 0 18px 40px rgba(23, 32, 51, 0.05);
   --q-danger: #b42318;
   --q-warning: #d97706;
@@ -206,10 +208,10 @@ body {
 }
 
 .add-fab a {
-  --f7-fab-bg-color: var(--q-accent);
-  --f7-fab-text-color: var(--q-on-accent);
-  background: var(--q-accent);
-  color: var(--q-on-accent);
+  --f7-fab-bg-color: var(--q-fill);
+  --f7-fab-text-color: var(--q-on-fill);
+  background: var(--q-fill);
+  color: var(--q-on-fill);
 }
 
 .add-fab .app-icon {
@@ -730,8 +732,8 @@ body {
 
 .button-fill,
 .button.button-fill {
-  background: var(--q-accent);
-  color: var(--q-on-accent);
+  background: var(--q-fill);
+  color: var(--q-on-fill);
 }
 
 /* ── Settings notes ─────────────────────────────────────────────
@@ -1009,8 +1011,8 @@ body {
   margin-left: auto;
   padding: 0 24px 0 20px;
   border-radius: 29px;
-  background: var(--q-accent);
-  color: var(--q-on-accent);
+  background: var(--q-fill);
+  color: var(--q-on-fill);
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18);
   font-size: 1.0625rem;
   font-weight: 600;
@@ -1426,8 +1428,8 @@ body {
 }
 
 .reading-bar .speech-player__main {
-  background: var(--q-accent);
-  color: var(--q-on-accent);
+  background: var(--q-fill);
+  color: var(--q-on-fill);
 }
 
 .speech-player__status {

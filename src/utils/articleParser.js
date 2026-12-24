@@ -52,13 +52,13 @@ const READING_CSS = `
     .article-hero img { border-radius: 14px; }
   }
   figcaption { font-size: 0.85em; color: var(--q-text-muted, #6b7280); text-align: center; margin-top: 0.4rem; }
-  blockquote { border-left: 3px solid var(--q-accent, #0e6b63); margin: 1.2rem 0; padding: 0.4rem 1rem; color: var(--q-text-muted, #6b7280); }
+  blockquote { border-left: 3px solid var(--q-accent, #1f4f8f); margin: 1.2rem 0; padding: 0.4rem 1rem; color: var(--q-text-muted, #6b7280); }
   pre, code { font-family: ui-monospace, monospace; background: var(--q-surface, #f3f4f6); border-radius: 4px; }
   pre { padding: 1rem; overflow-x: auto; }
   code { padding: 0.1em 0.3em; }
   table { width: 100%; border-collapse: collapse; }
   th, td { border: 1px solid var(--q-border, #e5e7eb); padding: 0.5rem; }
-  a { color: var(--q-accent, #0e6b63); }
+  a { color: var(--q-accent, #1f4f8f); }
   *[style*="position:fixed"], *[style*="position: fixed"],
   *[style*="position:sticky"], *[style*="position: sticky"] { position: static !important; }
   /* Streaming translation: paragraphs still waiting for their translation are dimmed;

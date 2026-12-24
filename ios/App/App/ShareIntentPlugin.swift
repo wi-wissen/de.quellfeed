@@ -3,7 +3,7 @@ import Capacitor
 import UIKit
 
 /**
- * Receives links shared into Quell Feed from the iOS share sheet — the counterpart of
+ * Receives links shared into Quellfeed from the iOS share sheet — the counterpart of
  * android/app/src/main/java/de/quellfeed/ShareIntentPlugin.java, with the same JS
  * method names, so src/utils/shareTarget.js does not branch beyond its platform check.
  *

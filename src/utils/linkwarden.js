@@ -110,6 +110,8 @@ export const DEFAULT_LINKWARDEN_SETTINGS = {
   // The collection Quell owns. Empty means "Unorganized", and a pull that is not scoped to
   // a collection pulls the user's ENTIRE library into the reader — which is why this has a
   // default.
+  // The spelling from before the app was called "Quellfeed": it names a folder that exists
+  // on people's servers, and a new default would start a second one next to it.
   collectionName: 'Quell Feed',
   enabled: false,
   lastSync: null,

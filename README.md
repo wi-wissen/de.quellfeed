@@ -1,4 +1,4 @@
-# Quell Feed
+# Quellfeed
 
 > **Quell the noise.**
 
@@ -10,7 +10,7 @@ The name carries two meanings, both intended: the German **Quelle** — the sour
 subscribe to; and the English **to quell** — to put the noise down.
 
 - **App ID:** `de.quellfeed` · **Domain:** quellfeed.de
-- **Store listing:** "Quell Feed – RSS und Lesezeichen" · **Launcher:** "Quell Feed"
+- **Store listing:** "Quellfeed – RSS und Lesezeichen" · **Launcher:** "Quellfeed"
 - **Concept:** see [CONCEPT.md](CONCEPT.md)
 
 ## Built with AI
@@ -118,7 +118,7 @@ unsaving one *deletes* it.
 
 ## Sharing into the app (Android)
 
-Quell Feed registers for `ACTION_SEND` / `text/plain`. What arrives is rarely a bare URL —
+Quellfeed registers for `ACTION_SEND` / `text/plain`. What arrives is rarely a bare URL —
 Chrome sends "Page title https://example.com/article" — so the text is mined for a URL.
 
 A shared **article** is saved silently, confirmed with a **native** toast (a Framework7

@@ -1,9 +1,9 @@
 /** @type {import('@capacitor/cli').CapacitorConfig} */
 const config = {
   appId: 'de.quellfeed',
-  // Home-Screen-Label. Der volle Name „Quell Feed – RSS und Lesezeichen" steht nur im
+  // Home-Screen-Label. Der volle Name „Quellfeed – RSS und Lesezeichen" steht nur im
   // Store-Eintrag. Wirkt nur bei `cap add`; maßgeblich ist android/…/values/strings.xml.
-  appName: 'Quell Feed',
+  appName: 'Quellfeed',
   webDir: 'dist',
   plugins: {
     CapacitorHttp: {

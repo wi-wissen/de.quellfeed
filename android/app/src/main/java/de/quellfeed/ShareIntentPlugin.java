@@ -15,7 +15,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 
 /**
- * Receives links shared into Quell Feed from Android's share sheet.
+ * Receives links shared into Quellfeed from Android's share sheet.
  *
  * Two delivery paths meet here:
  *

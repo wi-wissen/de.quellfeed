@@ -30,7 +30,7 @@ const OPENAI_BASE_URL = 'https://api.openai.com/v1'
 // optional per the OpenRouter docs (App Attribution), so we only send them to
 // OpenRouter — adding unknown headers to a custom endpoint would just cause
 // extra CORS preflight trouble.
-const APP_TITLE = 'Quell Feed'
+const APP_TITLE = 'Quellfeed'
 const APP_URL = 'https://github.com/quell-feed'
 
 // Long-form articles blow up cost and latency for no benefit — a TL;DR needs the

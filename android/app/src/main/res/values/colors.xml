@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="quell_blue">#1F4F8F</color>
+    <color name="quell_ring">#2C5EA1</color>
+    <!-- The splash is the reading list's own paper, so the app does not start with a flash. -->
+    <color name="quell_paper">#FDFCF9</color>
+    <color name="quell_glyph">#1F4F8F</color>
+</resources>

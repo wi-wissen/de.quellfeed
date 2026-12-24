@@ -8,14 +8,18 @@ import { resolveReadingPrefs } from './fonts.js'
  *
  * `q-accent` is the app's ONE primary colour. Everything that says "this is active,
  * interactive or ours" is painted from it: the tab bar's active tab
- * (--f7-tabbar-link-active-color), filled buttons, focused inputs, links in the reading
- * view, the saved marker. It is therefore the one token that must never be a shade of
+ * (--f7-tabbar-link-active-color), focused inputs, links in the reading view, the saved
+ * marker, the summary. It is therefore the one token that must never be a shade of
  * `q-text` — an active tab painted in the text colour is not readable as active at all.
  *
  * Sepia once had a brown accent sitting between q-text and q-text-muted, and its selected
  * tab looked like plain label text. So sepia carries the light theme's accent — it tints
  * the *paper*, not the primary. Dark and slate use a light tint of the same hue purely for
  * contrast, which is why text ON the accent is a token of its own, `q-on-accent`.
+ *
+ * `q-fill` is ink, the colour of the text: the few solid buttons (archive, add, play). They
+ * are recognisable by being solid, so they need no colour of their own — and the accent
+ * stays rare enough to mean something. Text on them is `q-on-fill`.
  *
  * `q-surface` is the quiet fill (grouped lists, chips, search field), `q-surface-elevated`
  * what floats above the page (sheets, bars, the active half of a switch).
@@ -26,18 +30,20 @@ import { resolveReadingPrefs } from './fonts.js'
  */
 const THEME_PALETTES = {
   light: {
-    'q-accent': '#0e6b63',
-    'q-accent-rgb': '14, 107, 99',
+    'q-accent': '#1f4f8f',
+    'q-accent-rgb': '31, 79, 143',
     'q-on-accent': '#ffffff',
+    'q-fill': '#17181a',
+    'q-on-fill': '#ffffff',
     'q-text': '#101113',
     'q-text-muted': '#63656b',
-    'q-bg': '#ffffff',
-    'q-surface': '#f1f1f3',
+    'q-bg': '#fdfcf9',
+    'q-surface': '#f3f1ec',
     'q-surface-elevated': '#ffffff',
-    'q-border': '#e6e6e9',
-    'q-bar-bg': '#ffffff',
-    'q-bar-border': '#e6e6e9',
-    'q-input-bg': '#f1f1f3',
+    'q-border': '#e9e6df',
+    'q-bar-bg': '#fdfcf9',
+    'q-bar-border': '#e9e6df',
+    'q-input-bg': '#f3f1ec',
     'q-shadow': '0 18px 40px rgba(23, 32, 51, 0.05)',
     'q-danger': '#b42318',
     'q-warning': '#d97706',
@@ -45,9 +51,11 @@ const THEME_PALETTES = {
     'color-scheme': 'light',
   },
   dark: {
-    'q-accent': '#5ccbbb',
-    'q-accent-rgb': '92, 203, 187',
-    'q-on-accent': '#101413',
+    'q-accent': '#8db8f5',
+    'q-accent-rgb': '141, 184, 245',
+    'q-on-accent': '#101318',
+    'q-fill': '#f3f3f5',
+    'q-on-fill': '#17181a',
     'q-text': '#f3f3f5',
     'q-text-muted': '#9b9da4',
     'q-bg': '#000000',
@@ -64,9 +72,11 @@ const THEME_PALETTES = {
     'color-scheme': 'dark',
   },
   sepia: {
-    'q-accent': '#0e6b63',
-    'q-accent-rgb': '14, 107, 99',
+    'q-accent': '#1f4f8f',
+    'q-accent-rgb': '31, 79, 143',
     'q-on-accent': '#ffffff',
+    'q-fill': '#3b2b1e',
+    'q-on-fill': '#fffaf0',
     'q-text': '#3b2b1e',
     'q-text-muted': '#735c49',
     'q-bg': '#f8f1e3',
@@ -83,9 +93,11 @@ const THEME_PALETTES = {
     'color-scheme': 'light',
   },
   slate: {
-    'q-accent': '#5ccbbb',
-    'q-accent-rgb': '92, 203, 187',
-    'q-on-accent': '#101413',
+    'q-accent': '#8db8f5',
+    'q-accent-rgb': '141, 184, 245',
+    'q-on-accent': '#101318',
+    'q-fill': '#f3f3f5',
+    'q-on-fill': '#17181a',
     'q-text': '#f1f1f3',
     'q-text-muted': '#a9abb2',
     'q-bg': '#1b1c1f',

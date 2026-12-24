@@ -275,13 +275,13 @@ export default {
         aborted: 'Cancelled.',
         serverError: 'The server reported an error.',
         networkError: 'Could not reach the server.',
-        invalidPayload: 'The file on the server is damaged or was not written by Quell Feed.',
+        invalidPayload: 'The file on the server is damaged or was not written by Quellfeed.',
         requestFailed: 'Request failed.',
         notConfigured: 'Enter server, username and password first.',
       },
     },
     paywall: {
-      hint: "Subscribe to a newspaper? Sign in here once and Quell Feed will read the full article instead of the teaser. The sign-in happens on the paper's own page — we never see your password and it never leaves your device.",
+      hint: "Subscribe to a newspaper? Sign in here once and Quellfeed will read the full article instead of the teaser. The sign-in happens on the paper's own page — we never see your password and it never leaves your device.",
       loginUrl: "The paper's login page",
       loginUrlPlaceholder: 'https://www.example.com/login',
       add: 'Add site and sign in',
@@ -368,7 +368,7 @@ export default {
       baseUrlPlaceholder: 'https://localhost:11434/v1',
       apiKey: 'API key',
       apiKeyPlaceholder: 'sk-…',
-      hint: 'Your key stays on the device and only ever goes to the provider you pick. Quell Feed has no backend — there is nobody else who could see it.',
+      hint: 'Your key stays on the device and only ever goes to the provider you pick. Quellfeed has no backend — there is nobody else who could see it.',
       notConfigured: 'No API key set.',
       notes: {
         freeRouter:

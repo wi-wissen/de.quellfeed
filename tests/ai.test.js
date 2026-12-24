@@ -220,7 +220,7 @@ describe('summarizeArticle', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     await summarizeArticle({ title: 'T', text: 'The article is not long.' }, openRouterSettings)
-    expect(lastRequest(fetchMock)[1].headers['X-Title']).toBe('Quell Feed')
+    expect(lastRequest(fetchMock)[1].headers['X-Title']).toBe('Quellfeed')
     expect(lastRequest(fetchMock)[1].headers['HTTP-Referer']).toBeTruthy()
 
     await summarizeArticle(
