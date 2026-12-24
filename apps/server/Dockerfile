@@ -1,7 +1,9 @@
 # Build from the repository's root:
 #   docker build -f apps/server/Dockerfile -t quell-feed-server .
 
-FROM node:22-alpine AS web
+# Both build stages make files that are the same on every processor, so they run on the
+# builder's own.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS web
 WORKDIR /src
 COPY package.json package-lock.json ./
 COPY apps/mobile/package.json apps/mobile/
@@ -12,7 +14,7 @@ COPY apps/mobile apps/mobile
 COPY packages/core packages/core
 RUN npm run build:web
 
-FROM rust:1.98 AS guest
+FROM --platform=$BUILDPLATFORM rust:1.98 AS guest
 RUN rustup target add wasm32-wasip2
 WORKDIR /src
 COPY apps/server/guest .

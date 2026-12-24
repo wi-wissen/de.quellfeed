@@ -37,7 +37,10 @@
 
 <script>
 export default {
-  name: 'SecretInput',
+  // Framework7's list goes by this name: only what is called f7-list-input… gets a place in
+  // the card, everything else ends up below it.
+  // eslint-disable-next-line vue/component-definition-name-casing
+  name: 'f7-list-input-secret',
 
   props: {
     label: {

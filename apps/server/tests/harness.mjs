@@ -148,8 +148,11 @@ export async function startServer(env = {}) {
         }
       } else child.kill()
       await exited
-      // The container's files belong to its own user; the runner throws those away.
-      fs.rmSync(dir, { recursive: true, force: true, maxRetries: IMAGE ? 0 : 3 })
+      try {
+        fs.rmSync(dir, { recursive: true, force: true })
+      } catch {
+        // The container's files belong to its own user. They stay in the temporary folder.
+      }
     },
   }
   const state = await Promise.race([

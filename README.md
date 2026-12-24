@@ -2,9 +2,13 @@
 
 > **Quell the noise.**
 
-An offline-first RSS reader and bookmark keeper for Android (iOS prepared). No backend,
-no accounts, no trackers — everything lives on the device. The web build exists for
-debugging, not as a target platform.
+An offline-first RSS reader and bookmark keeper for Android (iOS prepared). No trackers and
+no account needed — everything lives on the device. Two optional parts go with it:
+
+- a **[server](apps/server/README.md)** you run yourself, which keeps all devices in sync,
+  offers one AI key to everyone on it and serves the app as a website;
+- a **[browser extension](apps/extension/README.md)** for Firefox and Chrome, which saves
+  the page you are looking at.
 
 The name carries two meanings, both intended: the German **Quelle** — the source you
 subscribe to; and the English **to quell** — to put the noise down.
@@ -45,6 +49,9 @@ npm run lint     # ESLint
 npm run format   # Prettier
 npm run build    # production build into apps/mobile/dist/
 
+npm run build:web && npm run test:server             # needs more, see apps/server
+npm run build:extension && npm run test:extension    # see apps/extension
+
 cd apps/mobile
 npx cap sync android
 cd android && ./gradlew assembleDebug
@@ -64,8 +71,10 @@ GET /__proxy?url=https%3A%2F%2Fexample.com%2Ffeed     # feeds and articles
     /__dav?url=…                                      # WebDAV, forwards PUT bodies and ETags
 ```
 
-[`http.js`](apps/mobile/src/utils/http.js) decides at runtime: `import.meta.env.DEV` → proxy,
-otherwise `CapacitorHttp`.
+[`http.js`](apps/mobile/src/utils/http.js) decides: `import.meta.env.DEV` → proxy. Otherwise it
+depends on where the build runs ([`target.js`](apps/mobile/src/utils/target.js), set by the Vite
+mode): the native apps use `CapacitorHttp`, the website asks its server to fetch the page, the
+extension fetches itself after the browser has asked its user.
 
 > **History.** This used to be `cors-anywhere` as a separate process on port 8080, with an
 > origin whitelist pinned to `localhost:5173`. Whenever either port was taken (Docker and
@@ -162,10 +171,10 @@ engine renders as a long silence), and the plugin's default `QUEUE_FLUSH`, which
 the engine at every utterance boundary. The first utterance flushes, every following one is
 queued with `QUEUE_ADD`, with one chunk always preloaded.
 
-## AI (bring your own key)
+## AI (bring your own key, or your server's)
 
-No backend means **no shipped API key** — anything in the bundle is extractable, native app
-or not. So the user brings their own ([`ai.js`](packages/core/src/ai.js), OpenAI-compatible
+There is **no shipped API key** — anything in the bundle is extractable, native app or not. So
+the user brings their own, or signs in to a Quell Feed server whose operator provides one ([`ai.js`](packages/core/src/ai.js), OpenAI-compatible
 `/chat/completions`):
 
 | Preset | Base URL |
@@ -183,9 +192,13 @@ message. There are regression tests for exactly that.
 
 ## Sync
 
-Three targets, all of them direct between the device and a server the **user** owns.
+Four targets, all of them direct between the device and a server the **user** chose.
 
-**WebDAV** ([`sync.js`](apps/mobile/src/utils/sync.js)) is the full one: feeds *and* articles, both
+**Quell Feed's own server** ([`serverSync.js`](packages/core/src/serverSync.js)) is the most
+complete one: feeds and articles in both directions, row by row, a few seconds after every
+change, plus the pages the browser extension has saved.
+
+**WebDAV** ([`sync.js`](apps/mobile/src/utils/sync.js)) carries the same: feeds *and* articles, both
 directions, deletions included, in **one JSON file** in our own format. Two constraints
 shape it:
 
@@ -196,7 +209,7 @@ shape it:
   (Nextcloud, ownCloud). Synology and mailbox.org are unverified, so there is a
   content-based fallback.
 
-Identity is the **URL**, never the local `id` (a `crypto.randomUUID()`, different on every
+Both use the same merge ([`syncState.js`](packages/core/src/syncState.js)). Identity is the **URL**, never the local `id` (a `crypto.randomUUID()`, different on every
 device). Deletions leave tombstones. `cachedHtml` is never synced — it is a cache, can be
 megabytes, and is locally rebuildable.
 
@@ -248,7 +261,7 @@ articles[]  id, feedId, source?, url, title, description, image,
             isRead, isSaved, publishedAt, updatedAt, cachedHtml?
 tombstones  deletions, so a sync cannot resurrect what you removed
 settings    language, theme, reading{font,size,width},
-            ai, webdav, karakeep, linkwarden, paywall
+            ai, server, webdav, karakeep, linkwarden, paywall
 ```
 
 `source` is only set on link articles; for feed articles the feed title is the source name.
@@ -318,7 +331,9 @@ apps/mobile/         the app
   android/           native Android project — committed on purpose, see below
   ios/               native iOS project — built unsigned in CI, for sideloading
   public/            app assets that ship inside the APK (favicons)
-packages/core/       what a browser extension and a server can use as well: AI client,
+apps/server/         the optional server: TrailBase plus a small Rust module, one container
+apps/extension/      the browser extension for Firefox and Chrome
+packages/core/       what app and extension share: AI client, sync, server client,
                      sanitizing, article text, OPML, bookmarks, retention …
 docs/                the GitHub-Pages site: landing page + domain configs — NOT app code
 branding/            master SVGs of the logo — the only lossless sources
@@ -339,8 +354,9 @@ which `npx cap add android` would restore.
 ## Releases
 
 Pushing a tag like `v0.2.0` runs [release.yml](.github/workflows/release.yml): tests
-first, then a **signed Android APK** and an **unsigned iOS IPA** are built and attached
-to a GitHub Release. The website links straight to those assets.
+first, then a **signed Android APK**, an **unsigned iOS IPA** and the **extension** for both
+browsers are built and attached to a GitHub Release, and the **server** is pushed to
+`ghcr.io/wi-wissen/quell-feed-server`. The website links straight to the apps.
 
 ```bash
 git tag v0.2.0

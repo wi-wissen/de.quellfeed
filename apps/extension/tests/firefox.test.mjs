@@ -130,6 +130,9 @@ it('saves with the icon in the address bar and shows the page in the app', async
 
   // The same click takes it off the list again.
   await call('POST', '/window', { handle: before[0] })
+  const labelled = label => async () => (await lookAtStar())?.label === label
+  // Firefox draws the icon anew after a change of tabs.
+  await until(labelled('Remove from Quell Feed'), 'the filled icon again')
   await clickStar()
-  await until(async () => (await lookAtStar()).label === 'Save to Quell Feed', 'the outlined icon')
+  await until(labelled('Save to Quell Feed'), 'the outlined icon')
 })

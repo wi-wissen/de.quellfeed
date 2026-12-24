@@ -31,6 +31,30 @@ jobs:
       - run: npm run test:run
       - run: npm run build
 
+  # The server as people will run it (the container), the web app on it, and the extension in
+  # Chromium and Firefox, saving to it. Firefox and geckodriver come with the runner.
+  server-and-extension:
+    needs: web
+    runs-on: ubuntu-latest
+    env:
+      SERVER_IMAGE: quell-feed-server:ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Server module
+        working-directory: apps/server/guest
+        run: cargo fmt --check && cargo test --locked
+      - run: docker build -f apps/server/Dockerfile -t "$SERVER_IMAGE" .
+      - run: npm run test:server
+      - run: npm run build:extension
+      - run: npm run lint -w @quell-feed/extension
+      - run: npm run test:extension
+
   android:
     needs: web
     runs-on: ubuntu-latest

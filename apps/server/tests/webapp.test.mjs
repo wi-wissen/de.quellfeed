@@ -66,7 +66,7 @@ async function open(url = server.baseUrl) {
 
 async function fillIn(page, email) {
   await page.locator('.server-form input[type=email]').fill(email)
-  await page.locator('.server-form input[type=password]').fill(PASSWORD)
+  await page.locator('.server-form ul input[type=password]').fill(PASSWORD)
 }
 
 const form = page => page.locator('[data-name=settings-server]')

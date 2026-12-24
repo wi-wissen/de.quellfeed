@@ -828,11 +828,17 @@ body {
 
 .sync-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
 .sync-actions .button {
   flex: 1;
+}
+
+/* A line of its own. */
+.sync-actions .sync-actions__wide {
+  flex-basis: 100%;
 }
 
 /* The three sync targets are not interchangeable, so each row's footer is a full sentence

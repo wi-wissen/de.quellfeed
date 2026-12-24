@@ -59,7 +59,12 @@
         <f7-button outline large :disabled="busy || !complete" @click="signUp">
           {{ $t('settings.server.signUp') }}
         </f7-button>
-        <f7-button large :disabled="busy || !email || !normalizedUrl" @click="forgotPassword">
+        <f7-button
+          class="sync-actions__wide"
+          large
+          :disabled="busy || !email || !normalizedUrl"
+          @click="forgotPassword"
+        >
           {{ $t('settings.server.forgot') }}
         </f7-button>
       </f7-block>
