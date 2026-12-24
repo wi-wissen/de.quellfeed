@@ -92,6 +92,7 @@ SERVER_IMAGE=quell-feed-server:test npm run test:server
 ```
 
 Without a container, for quick changes to the module: put the `trail` binary of the pinned
-[release](https://github.com/trailbaseio/trailbase/releases) into `apps/server/.cache/`, then
-run `npm run build:guest -w @quell-feed/server`, `npm run build:web` and
+[release](https://github.com/trailbaseio/trailbase/releases) into `apps/server/.cache/`, and
+next to it, as `auth_ui.wasm`, the file
+`/app/traildepot/wasm/trailbase_auth_ui_component.wasm` from its container image. Then run `npm run build:guest -w @quell-feed/server`, `npm run build:web` and
 `npm run test:server`. The Silo test needs Docker either way.

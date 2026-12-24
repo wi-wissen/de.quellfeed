@@ -54,6 +54,8 @@ afterAll(async () => {
 
 async function open(url = server.baseUrl) {
   const context = await browser.newContext({ locale: 'en-US' })
+  // The site with the rules for single websites hangs. Articles have to open all the same.
+  await context.route('https://quellfeed.de/**', () => {})
   const page = await context.newPage()
   page.setDefaultTimeout(10000)
   page.on('pageerror', err => problems.push(err.message))
@@ -66,7 +68,9 @@ async function open(url = server.baseUrl) {
 
 async function fillIn(page, email) {
   await page.locator('.server-form input[type=email]').fill(email)
-  await page.locator('.server-form ul input[type=password]').fill(PASSWORD)
+  // By hand, because the button that reveals the password sits in the same field.
+  await page.locator('.server-form ul input[type=password]').click()
+  await page.keyboard.type(PASSWORD)
 }
 
 const form = page => page.locator('[data-name=settings-server]')

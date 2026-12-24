@@ -10,6 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const at = (...parts) => path.join(root, ...parts)
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 
+const RELEASES = 'https://github.com/wi-wissen/quell-feed/releases'
 const { version } = readJson(at('package.json'))
 const common = { ...readJson(at('src/manifest.json')), version }
 const icons = name => Object.fromEntries([16, 32, 64].map(size => [size, `icons/${name}-${size}.png`]))
@@ -31,6 +32,9 @@ const manifests = {
       gecko: {
         id: 'quell-feed@quellfeed.de',
         strict_min_version: '140.0',
+        // We host it ourselves, so Firefox asks us for updates. Every release has this file,
+        // see sign.mjs.
+        update_url: `${RELEASES}/latest/download/firefox-updates.json`,
         // Nothing goes to us. Pages only go to a server its user has signed in to.
         data_collection_permissions: { required: ['none'] },
       },

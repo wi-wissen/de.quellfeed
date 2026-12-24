@@ -526,8 +526,12 @@ body {
   padding-right: 44px;
 }
 
-.secret-input__toggle {
+/* Framework7 stretches every button in a list to full width. Here that would cover the field:
+   a tap on it would reveal the secret instead of putting the cursor there. */
+.list .secret-input__toggle {
   position: absolute;
+  left: auto;
+  width: auto;
   right: 0;
   top: calc(var(--f7-input-height) / 2);
   transform: translateY(-50%);

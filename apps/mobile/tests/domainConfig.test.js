@@ -5,6 +5,7 @@ import {
   clearDomainConfigCache,
   normalizeConfigBaseUrl,
   CONFIG_TTL_MS,
+  CONFIG_TIMEOUT_MS,
 } from '../src/utils/domainConfig.js'
 
 // A fake Preferences store, so the module's persistence is exercised for real.
@@ -68,7 +69,7 @@ describe('getDomainConfig', () => {
     const fetchMock = mockFetch(ok)
 
     expect(await getDomainConfig('spektrum.de', BASE)).toEqual(CONFIG)
-    expect(fetchMock).toHaveBeenCalledWith(`${BASE}/spektrum.de.json`)
+    expect(fetchMock).toHaveBeenCalledWith(`${BASE}/spektrum.de.json`, expect.anything())
   })
 
   it('serves a second call from cache without hitting the network', async () => {
@@ -191,4 +192,15 @@ describe('getDomainConfig', () => {
     expect(cleared).toBe(1)
     expect(store.size).toBe(0)
   })
+})
+
+it('does not wait forever for a host that hangs', async () => {
+  mockFetch((url, { signal }) => {
+    return new Promise((resolve, reject) =>
+      signal.addEventListener('abort', () => reject(new Error('aborted'))),
+    )
+  })
+  const config = getDomainConfig('example.com', BASE)
+  await vi.advanceTimersByTimeAsync(CONFIG_TIMEOUT_MS)
+  expect(await config).toBeNull()
 })

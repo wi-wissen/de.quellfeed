@@ -1,4 +1,5 @@
 import { storageGet, storageSet, storageRemove, storageRemoveByPrefix } from './storage.js'
+import { timeoutSignal } from './http.js'
 
 const CACHE_PREFIX = 'domainConfig:'
 
@@ -8,6 +9,9 @@ const CACHE_PREFIX = 'domainConfig:'
 // A user who is unhappy with an article's rendering also gets a forced refetch via
 // "reload article", which is the impatient path.
 export const CONFIG_TTL_MS = 28 * 24 * 60 * 60 * 1000
+
+// The article waits for this answer, so a host that hangs must not keep it back.
+export const CONFIG_TIMEOUT_MS = 4000
 
 const cache = {}
 
@@ -72,8 +76,9 @@ export async function getDomainConfig(domain, baseUrl = import.meta.env.VITE_CON
   const normalizedBaseUrl = normalizeConfigBaseUrl(baseUrl)
   if (!normalizedBaseUrl) return stored?.config ?? null
 
+  const timeout = timeoutSignal(CONFIG_TIMEOUT_MS)
   try {
-    const res = await fetch(`${normalizedBaseUrl}/${domain}.json`)
+    const res = await fetch(`${normalizedBaseUrl}/${domain}.json`, { signal: timeout.signal })
 
     if (res.ok || res.status === 404) {
       const entry = { config: res.ok ? await res.json() : null, fetchedAt: now }
@@ -84,6 +89,8 @@ export async function getDomainConfig(domain, baseUrl = import.meta.env.VITE_CON
   } catch {
     // Offline or the host is down. A stale config beats no config, so keep serving
     // the expired one rather than degrading the reading view to bare Readability.
+  } finally {
+    timeout.clear()
   }
 
   if (stored) {

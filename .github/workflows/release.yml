@@ -5,8 +5,9 @@ name: Release
 #   quell-feed-<tag>-unsigned.ipa  for sideloading — AltStore/SideStore re-sign it with
 #                                  the user's own Apple ID, so OUR signature is not needed
 #
-#   quell-feed-<tag>-firefox.zip,
-#   quell-feed-<tag>-chrome.zip    the browser extension, ready to upload to the stores
+#   quell-feed-<tag>.xpi           the extension, signed by Mozilla, installable in Firefox
+#   firefox-updates.json           where installed extensions look for a newer version
+#   quell-feed-<tag>-chrome.zip    the extension for the Chrome Web Store
 #
 # and the server as a container image: ghcr.io/<owner>/quell-feed-server.
 #
@@ -138,19 +139,35 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Check signing secrets
+        env:
+          ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ -z "$ISSUER" ] || [ -z "$SECRET" ]; then
+            echo "::error::AMO_JWT_ISSUER or AMO_JWT_SECRET is not set — see apps/extension/README.md."
+            exit 1
+          fi
+
       - run: npm ci
-      # The stores refuse a version they have seen before, so it comes from the tag, too.
+      # Mozilla refuses a version they have seen before, so it comes from the tag, too.
       - run: npm version --no-git-tag-version --allow-same-version -w @quell-feed/extension "${GITHUB_REF_NAME#v}"
       - run: npm run build:extension
       - run: npm run lint -w @quell-feed/extension
-      - name: Pack
-        run: |
-          for browser in firefox chrome; do
-            (cd "apps/extension/dist/$browser" && zip -qr "$GITHUB_WORKSPACE/quell-feed-${GITHUB_REF_NAME}-$browser.zip" .)
-          done
+      - name: Sign for Firefox
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: npm run sign -w @quell-feed/extension -- "$GITHUB_REF_NAME"
+      - name: Pack for Chrome
+        working-directory: apps/extension/dist/chrome
+        run: zip -qr "../../out/quell-feed-${GITHUB_REF_NAME}-chrome.zip" .
       - uses: softprops/action-gh-release@v2
         with:
-          files: quell-feed-*.zip
+          files: |
+            apps/extension/out/*.xpi
+            apps/extension/out/firefox-updates.json
+            apps/extension/out/*-chrome.zip
           generate_release_notes: true
 
   server:

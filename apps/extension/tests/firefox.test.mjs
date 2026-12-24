@@ -115,7 +115,7 @@ it('saves with the icon in the address bar and shows the page in the app', async
   )
   await call('POST', '/window', { handle: app })
   await until(
-    () => run('return document.body.innerText.includes("Story harbour")'),
+    () => run('return document.body?.innerText.includes("Story harbour")'),
     'the article on the list',
   )
   await run('document.querySelector(".article-card a, .article-card").click()')

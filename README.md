@@ -354,8 +354,8 @@ which `npx cap add android` would restore.
 ## Releases
 
 Pushing a tag like `v0.2.0` runs [release.yml](.github/workflows/release.yml): tests
-first, then a **signed Android APK**, an **unsigned iOS IPA** and the **extension** for both
-browsers are built and attached to a GitHub Release, and the **server** is pushed to
+first, then a **signed Android APK**, an **unsigned iOS IPA** and the **extension** (signed by
+Mozilla for Firefox, as a zip for Chrome) are built and attached to a GitHub Release, and the **server** is pushed to
 `ghcr.io/wi-wissen/quell-feed-server`. The website links straight to the apps.
 
 ```bash

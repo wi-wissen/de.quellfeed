@@ -22,15 +22,35 @@ npm run build:extension
 - **Chrome:** `chrome://extensions` → Developer mode → Load unpacked →
   `apps/extension/dist/chrome`
 
-## Put it into the stores
+## Releases
 
-Every release (see the main README) has `quell-feed-<tag>-firefox.zip` and `…-chrome.zip`
-attached. Upload them at [addons.mozilla.org](https://addons.mozilla.org/developers/) and in
-the [Chrome Web Store](https://chrome.google.com/webstore/devconsole). Mozilla asks for the
-source code, because the app is bundled: give them the repository's zip of the same tag and
-these two commands, `npm ci` and `npm run build:extension`.
+Every release (see the main README) comes with:
 
-Why each permission is there, for the store's form:
+- **`quell-feed-<tag>.xpi`** for Firefox. Mozilla signs it, we host it: a click on it in
+  Firefox installs it, and Firefox finds newer versions by itself through
+  `firefox-updates.json` in the latest release. It does not appear in Mozilla's store.
+- **`quell-feed-<tag>-chrome.zip`** for the
+  [Chrome Web Store](https://chrome.google.com/webstore/devconsole). Chrome does not install
+  extensions from elsewhere.
+
+### One-time setup: signing for Firefox
+
+1. Sign in at [addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/) and
+   create an API key. The page shows a *JWT issuer* and a *JWT secret*, the secret only once.
+2. In the GitHub repository, under Settings → Secrets and variables → Actions, add two
+   repository secrets:
+
+| Secret | Value |
+|---|---|
+| `AMO_JWT_ISSUER` | the JWT issuer (`user:…`) |
+| `AMO_JWT_SECRET` | the JWT secret |
+
+The first signed release ties the extension's ID to this Mozilla account, so stay with it.
+Mozilla signs each version number once: if a release fails after signing, use a new tag.
+Signing usually takes minutes. Should Mozilla want to look at it by hand, the job stops after
+15 minutes.
+
+Why each permission is there, should a store ask:
 
 | Permission | Why |
 |---|---|

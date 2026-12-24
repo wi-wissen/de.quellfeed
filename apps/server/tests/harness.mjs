@@ -125,6 +125,8 @@ export async function startServer(env = {}) {
       path.join(ROOT, 'guest/target/wasm32-wasip2/release/quell_server.wasm'),
       path.join(app, 'wasm/quell_server.wasm'),
     )
+    // TrailBase's own pages, e.g. for a new password. Only its container image has them.
+    fs.copyFileSync(path.join(ROOT, '.cache/auth_ui.wasm'), path.join(app, 'wasm/auth_ui.wasm'))
     fs.cpSync(path.join(ROOT, 'migrations'), path.join(app, 'migrations'), { recursive: true })
     const web = path.join(ROOT, '../mobile/dist-web')
     if (fs.existsSync(web)) fs.symlinkSync(web, path.join(app, 'web'))
