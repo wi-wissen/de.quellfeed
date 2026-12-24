@@ -47,6 +47,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
+        working-directory: apps/mobile
       - name: Build debug APK
-        working-directory: android
+        working-directory: apps/mobile/android
         run: ./gradlew assembleDebug

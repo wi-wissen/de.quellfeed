@@ -1,4 +1,4 @@
-# Quellfeed – Branding ("Zeile im Ring")
+# Quell Feed – Branding ("Zeile im Ring")
 
 The mark is a Q: rings on water, cut open where the tail lies in them as a line of text.
 These SVGs are the masters; every other icon in the repository is exported from them.

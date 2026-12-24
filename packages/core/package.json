@@ -1,0 +1,13 @@
+{
+  "name": "@quell-feed/core",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "What app, extension and server share: plain JavaScript, no Vue, no Capacitor.",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "dompurify": "^3.4.17"
+  }
+}

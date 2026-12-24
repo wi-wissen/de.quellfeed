@@ -1,13 +1,6 @@
 import { defineConfig } from 'vitest/config'
-import vue from '@vitejs/plugin-vue'
 
+// One run for the whole repository; each workspace keeps its own environment.
 export default defineConfig({
-  // Ohne das Vue-Plugin kann ein Test keine .vue-Datei importieren — und genau das
-  // brauchen wir, um zu prüfen, dass AppIcon wirklich ein <svg> in den DOM legt.
-  plugins: [vue()],
-  test: {
-    environment: 'jsdom',
-    globals: true,
-    setupFiles: ['./tests/setup/nativeMocks.js'],
-  },
+  test: { projects: ['apps/*/vitest.config.mjs', 'packages/*/vitest.config.mjs'] },
 })
