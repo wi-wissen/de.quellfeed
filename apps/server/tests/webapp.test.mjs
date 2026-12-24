@@ -128,3 +128,24 @@ it('says what is wrong with a login', async () => {
   await page.locator('.server-form input[type=password]').press('Enter')
   await form(page).getByText('Email or password is wrong').waitFor()
 })
+
+it('lets someone back in who has forgotten their password', async () => {
+  await (await signInAdmin(server)).createUser('paul@example.com')
+  const page = await open()
+  await page.locator('.server-form input[type=email]').fill('paul@example.com')
+  await form(page).getByText('Forgot password').click()
+  const link = linkIn(await mail.next('paul@example.com'), 'reset_password')
+
+  const reset = await open(link)
+  for (const field of await reset.locator('input[type=password]').all()) await field.fill('Another-pass-1')
+  await reset.locator('button[type=submit], input[type=submit]').first().click()
+  await until(
+    () =>
+      ServerSession.login(server.baseUrl, 'paul@example.com', 'Another-pass-1').then(
+        () => true,
+        () => false,
+      ),
+    'the new password',
+  )
+  await expect(ServerSession.login(server.baseUrl, 'paul@example.com', PASSWORD)).rejects.toThrow()
+})
